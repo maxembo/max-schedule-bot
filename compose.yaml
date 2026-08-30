@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${PGUSER}
+      POSTGRES_PASSWORD: ${PGPASSWORD}
+      POSTGRES_DB: postgres
+    ports:
+      - "${PGPORT}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/init/01-init-databases.sh:/docker-entrypoint-initdb.d/01-init-databases.sh:ro
+      - ./Расписание 2025-2026.backup:/opt/backups/schedule.backup:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d schedule && psql -U "$${POSTGRES_USER}" -d bot_schedule -tAc "SELECT to_regclass('public.users')" | grep -q users
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  bot:
+    build: .
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN}
+      PGUSER: ${PGUSER}
+      PGPASSWORD: ${PGPASSWORD}
+      PGHOST: db
+      PGPORT: 5432
+      NODE_TLS_REJECT_UNAUTHORIZED: "0"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
