@@ -1,40 +1,50 @@
-import { Pool } from 'pg'
+import { Pool } from "pg";
 
 export class ScheduleService {
-    
-    #pool;
+	#pool;
 
-    constructor(){
-        this.#pool = new Pool({
-            database: 'schedule'
-        });
-    }
+	constructor(postgresConfig) {
+		this.#pool = new Pool({
+			...postgresConfig,
+			database: "schedule",
+		});
+	}
 
-    async getGroupsAsync() {
-        const list = await this.#pool.query('SELECT "Id", "GroupName" FROM "Groups"');
+	async getGroupsAsync() {
+		const list = await this.#pool.query(
+			'SELECT "Id", "GroupName" FROM "Groups"',
+		);
 
-        return list;
-    }
+		return list;
+	}
 
-    async getTeachersAsync() {
-        const list = await this.#pool.query('SELECT "Id", "Name" FROM "Teachers"');
+	async getTeachersAsync() {
+		const list = await this.#pool.query('SELECT "Id", "Name" FROM "Teachers"');
 
-        return list;
-    }
+		return list;
+	}
 
-    async getAuditoriesAsync() {
-        const list = await this.#pool.query('SELECT "Id", "Name" FROM "Auditories"');
+	async getAuditoriesAsync() {
+		const list = await this.#pool.query(
+			'SELECT "Id", "Name" FROM "Auditories"',
+		);
 
-        return list;
-    }
+		return list;
+	}
 
-    async isValidGroupAsync(groupName){
-        const find = await this.#pool.query('SELECT "Id", "GroupName" FROM "Groups" WHERE "GroupName" = $1', [groupName]);
-        return find.rowCount > 0;
-    }
+	async isValidGroupAsync(groupName) {
+		const find = await this.#pool.query(
+			'SELECT "Id", "GroupName" FROM "Groups" WHERE "GroupName" = $1',
+			[groupName],
+		);
+		return find.rowCount > 0;
+	}
 
-    async isValidTeacherAsync(teacherName){
-        const find = await this.#pool.query('SELECT "Id", "Name" FROM "Teachers" WHERE "Name" = $1', [teacherName]);
-        return find.rowCount > 0;
-    }
+	async isValidTeacherAsync(teacherName) {
+		const find = await this.#pool.query(
+			'SELECT "Id", "Name" FROM "Teachers" WHERE "Name" = $1',
+			[teacherName],
+		);
+		return find.rowCount > 0;
+	}
 }
