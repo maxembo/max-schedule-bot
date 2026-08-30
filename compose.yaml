@@ -14,10 +14,25 @@ services:
     healthcheck:
       test:
         - CMD-SHELL
-        - pg_isready -U "$${POSTGRES_USER}" -d schedule && psql -U "$${POSTGRES_USER}" -d bot_schedule -tAc "SELECT to_regclass('public.users')" | grep -q users
+        - PGPASSWORD="$${POSTGRES_PASSWORD}" psql -h 127.0.0.1 -U "$${POSTGRES_USER}" -d schedule -tAc "SELECT 1" | grep -qx 1 &&
+          PGPASSWORD="$${POSTGRES_PASSWORD}" psql -h 127.0.0.1 -U "$${POSTGRES_USER}" -d bot_schedule -tAc "SELECT 1" | grep -qx 1
       interval: 5s
       timeout: 5s
       retries: 20
+
+  migrate:
+    build: .
+    command: ["npm", "run", "migrate:up"]
+    environment:
+      PGUSER: ${PGUSER}
+      PGPASSWORD: ${PGPASSWORD}
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: bot_schedule
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
 
   bot:
     build: .
@@ -29,8 +44,8 @@ services:
       PGPORT: 5432
       NODE_TLS_REJECT_UNAUTHORIZED: "0"
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   postgres-data:
