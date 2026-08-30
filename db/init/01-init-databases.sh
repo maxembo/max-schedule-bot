@@ -16,14 +16,3 @@ pg_restore \
   --username "$POSTGRES_USER" \
   --dbname schedule \
   /opt/backups/schedule.backup
-
-  psql \
-  -v ON_ERROR_STOP=1 \
-  --username "$POSTGRES_USER" \
-  --dbname bot_schedule <<'SQL'
-CREATE TABLE users (
-    id BIGINT PRIMARY KEY,
-    currentstatus INTEGER NOT NULL DEFAULT 0,
-    searchvalue TEXT
-	);
-SQL

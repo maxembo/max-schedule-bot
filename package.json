@@ -8,10 +8,14 @@
 	"main": "index.js",
 	"scripts": {
 		"start": "node ./src/index.js",
-		"ex": "node --env-file=.env ./src/index.js"
+		"ex": "node --env-file=.env ./src/index.js",
+		"migrate": "node-pg-migrate",
+		"migrate:up": "node-pg-migrate up -m db/migrations",
+		"migrate:down": "node-pg-migrate down -m db/migrations"
 	},
 	"dependencies": {
 		"@maxhub/max-bot-api": "^0.2.5",
+		"node-pg-migrate": "^9.0.0",
 		"pg": "^8.23.0"
 	}
 }
