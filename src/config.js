@@ -13,7 +13,7 @@ export function loadConfig(env = process.env) {
 
 	if (missingVariables.length > 0) {
 		throw new Error(
-			`Не заданы или неправильные переменные окружения: ${missingVariables.join(", ")}`,
+			`Не заданы обязательные переменные окружения: ${missingVariables.join(", ")}`,
 		);
 	}
 
