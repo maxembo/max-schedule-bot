@@ -1,13 +1,8 @@
-import { Pool } from "pg";
-
-export class UserManagerService {
+export class UserRepository {
 	#pool;
 
-	constructor(postgresConfig) {
-		this.#pool = new Pool({
-			...postgresConfig,
-			database: "bot_schedule",
-		});
+	constructor(pool) {
+		this.#pool = pool;
 	}
 
 	async createUserIfNotExist(chatId) {
@@ -20,6 +15,18 @@ export class UserManagerService {
             );`,
 			[chatId],
 		);
+	}
+
+	async getCurrentSelection(chatId) {
+		const result = await this.#pool.query(
+			`SELECT currentstatus AS "currentStatus",
+							searchvalue AS "searchValue"
+			FROM users
+			WHERE id = $1
+	`,
+			[chatId],
+		);
+		return result.rows[0] ?? null;
 	}
 
 	async setGroup(chatId, value) {
