@@ -40,11 +40,12 @@ export function createApp({ bot, scheduleRepository, userRepository }) {
 
 				try {
 					await userRepository.setGroup(ctx.chatId, value);
-					await ctx.reply(`Группа ${value} установлена`);
 				} catch (error) {
 					console.error("Не удалось сохранить группу", error);
 					await ctx.reply("Не удалось сохранить группу. Попробуйте ещё раз");
 				}
+
+				await ctx.reply(`Группа ${value} установлена`);
 				break;
 
 			case "/set_teacher":
@@ -57,13 +58,15 @@ export function createApp({ bot, scheduleRepository, userRepository }) {
 
 				try {
 					await userRepository.setTeacher(ctx.chatId, value);
-					await ctx.reply(`Расписание для преподавателя ${value} установлено`);
 				} catch (error) {
 					console.error("Не удалось сохранить преподавателя", error);
 					await ctx.reply(
 						"Не удалось сохранить преподавателя. Попробуйте ещё раз",
 					);
+					break;
 				}
+
+				await ctx.reply(`Расписание для преподавателя ${value} установлено`);
 				break;
 
 			case "/get_groups":
