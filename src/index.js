@@ -4,15 +4,25 @@ import { Bot } from "@maxhub/max-bot-api";
 import { ScheduleRepository } from "./repositories/ScheduleRepository.js";
 import { createPools } from "./db/pool.js";
 import { UserRepository } from "./repositories/UserRepository.js";
+import { ScheduleService } from "./services/ScheduleService.js";
 
 try {
 	const config = loadConfig();
 	const pools = createPools(config.postgres);
 
+	const scheduleRepository = new ScheduleRepository(pools.schedule);
+	const userRepository = new UserRepository(pools.users);
+
+	const scheduleService = new ScheduleService({
+		userRepository: userRepository,
+		scheduleRepository: scheduleRepository,
+	});
+
 	const bot = createApp({
 		bot: new Bot(config.botToken),
-		scheduleRepository: new ScheduleRepository(pools.schedule),
-		userRepository: new UserRepository(pools.users),
+		scheduleRepository: scheduleRepository,
+		userRepository: userRepository,
+		scheduleService,
 	});
 
 	await bot.start();

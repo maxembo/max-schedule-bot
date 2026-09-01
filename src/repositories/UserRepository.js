@@ -1,3 +1,5 @@
+import { UserSelectionType } from "../userSelectionType.js";
+
 export class UserRepository {
 	#pool;
 
@@ -18,11 +20,11 @@ export class UserRepository {
 	}
 
 	async setGroup(chatId, value) {
-		await this.#setSelection(chatId, 1, value);
+		await this.#setSelection(chatId, UserSelectionType.GROUP, value);
 	}
 
 	async setTeacher(chatId, value) {
-		await this.#setSelection(chatId, 2, value);
+		await this.#setSelection(chatId, UserSelectionType.TEACHER, value);
 	}
 
 	async #setSelection(chatId, currentStatus, searchValue) {
