@@ -5,18 +5,6 @@ export class UserRepository {
 		this.#pool = pool;
 	}
 
-	async createUserIfNotExist(chatId) {
-		const connection = await this.#pool.query(
-			`
-            INSERT INTO users (Id)
-            SELECT $1
-            WHERE NOT EXISTS (
-                SELECT 1 FROM users WHERE Id = $1
-            );`,
-			[chatId],
-		);
-	}
-
 	async getCurrentSelection(chatId) {
 		const result = await this.#pool.query(
 			`SELECT currentstatus AS "currentStatus",
@@ -30,22 +18,23 @@ export class UserRepository {
 	}
 
 	async setGroup(chatId, value) {
-		this.createUserIfNotExist(chatId);
-		const connection = await this.#pool.query(
-			`
-            UPDATE users SET CurrentStatus = 1, SearchValue = $2 WHERE Id = $1
-            `,
-			[chatId, value],
-		);
+		await this.#setSelection(chatId, 1, value);
 	}
 
 	async setTeacher(chatId, value) {
-		this.createUserIfNotExist(chatId);
-		const connection = await this.#pool.query(
+		await this.#setSelection(chatId, 2, value);
+	}
+
+	async #setSelection(chatId, currentStatus, searchValue) {
+		await this.#pool.query(
 			`
-            UPDATE users SET CurrentStatus = 2, SearchValue = $2 WHERE Id = $1
-            `,
-			[chatId, value],
+			INSERT INTO users (id,currentstatus, searchvalue)
+			VALUES ($1,$2,$3)
+			ON CONFLICT (id) DO UPDATE
+			SET currentstatus = EXCLUDED.currentstatus,
+					searchValue = EXCLUDED.searchvalue
+`,
+			[chatId, currentStatus, searchValue],
 		);
 	}
 }

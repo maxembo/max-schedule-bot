@@ -32,23 +32,43 @@ export function createApp({ bot, scheduleRepository, userRepository }) {
 		switch (cmd) {
 			case "/set_group":
 				isValid = await scheduleRepository.isValidGroupAsync(value);
-				if (isValid) {
-					userRepository.setGroup(ctx.chatId, value);
-					ctx.reply(`Группа ${value} установлена`);
-				} else {
-					ctx.reply("Такой группы нет :(");
+
+				if (!isValid) {
+					await ctx.reply("Такой группы нет :(");
+					break;
 				}
+
+				try {
+					await userRepository.setGroup(ctx.chatId, value);
+				} catch (error) {
+					console.error("Не удалось сохранить группу", error);
+					await ctx.reply("Не удалось сохранить группу. Попробуйте ещё раз");
+				}
+
+				await ctx.reply(`Группа ${value} установлена`);
 				break;
 
 			case "/set_teacher":
 				isValid = await scheduleRepository.isValidTeacherAsync(value);
-				if (isValid) {
-					userRepository.setTeacher(ctx.chatId, value);
-					ctx.reply(`Расписание для преподавателя ${value} установлено`);
-				} else {
-					ctx.reply("Преподаватель не найден");
+
+				if (!isValid) {
+					await ctx.reply("Преподаватель не найден");
+					break;
 				}
+
+				try {
+					await userRepository.setTeacher(ctx.chatId, value);
+				} catch (error) {
+					console.error("Не удалось сохранить преподавателя", error);
+					await ctx.reply(
+						"Не удалось сохранить преподавателя. Попробуйте ещё раз",
+					);
+					break;
+				}
+
+				await ctx.reply(`Расписание для преподавателя ${value} установлено`);
 				break;
+
 			case "/get_groups":
 				const groups = await scheduleRepository.getGroupsAsync(value);
 
