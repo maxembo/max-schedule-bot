@@ -5,16 +5,26 @@ import { createGetTeachersHandler } from "./handlers/getTeachersHandler.js";
 import { createSetGroupHandler } from "./handlers/setGroupHandler.js";
 import { createSetTeacherHandler } from "./handlers/setTeacherHandler.js";
 import { startHandler } from "./handlers/startHandler.js";
+import { createGetScheduleHandler } from "./handlers/getScheduleHandler.js";
 
-export function createApp({ bot, scheduleRepository, userRepository }) {
+export function createApp({
+	bot,
+	scheduleRepository,
+	userRepository,
+	scheduleService,
+}) {
 	bot.api.setMyCommands([
 		{
 			name: "start",
 			description: "Приветственное сообщение",
 		},
 		{
-			name: "get",
+			name: "today",
 			description: "Получить расписание на сегодня",
+		},
+		{
+			name: "tomorrow",
+			description: "Получить расписание на завтра",
 		},
 		{
 			name: "get_groups",
@@ -37,6 +47,16 @@ export function createApp({ bot, scheduleRepository, userRepository }) {
 	bot.on("bot_started", startHandler);
 
 	bot.command(/^start$/i, startHandler);
+
+	bot.command(
+		/^(?:get|today)$/i,
+		createGetScheduleHandler({ scheduleService }),
+	);
+
+	bot.command(
+		/^tomorrow$/i,
+		createGetScheduleHandler({ scheduleService, daysOffset: 1 }),
+	);
 
 	bot.command(
 		/^set_group(?:\s+(.+))?$/i,
