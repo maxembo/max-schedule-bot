@@ -1,4 +1,7 @@
 import { createGetGroupsHandler } from "./handlers/getGroupsHandler.js";
+import { createGetGroupsPageHandler } from "./handlers/getGroupsPageHandler.js";
+import { createGetTeachersPageHandler } from "./handlers/getTeachersPageHandler.js";
+import { createGetTeachersHandler } from "./handlers/getTeachersHandler.js";
 import { createSetGroupHandler } from "./handlers/setGroupHandler.js";
 import { createSetTeacherHandler } from "./handlers/setTeacherHandler.js";
 import { startHandler } from "./handlers/startHandler.js";
@@ -17,6 +20,18 @@ export function createApp({ bot, scheduleRepository, userRepository }) {
 			name: "get_groups",
 			description: "Показать список групп",
 		},
+		{
+			name: "set_group",
+			description: "Установить группу для получения расписания",
+		},
+		{
+			name: "get_teachers",
+			description: "Показать список преподавателей",
+		},
+		{
+			name: "set_teacher",
+			description: "Установить преподавателя для получения расписания",
+		},
 	]);
 
 	bot.on("bot_started", startHandler);
@@ -33,7 +48,25 @@ export function createApp({ bot, scheduleRepository, userRepository }) {
 		createSetTeacherHandler({ userRepository, scheduleRepository }),
 	);
 
-	bot.command(/^get_groups$/i, createGetGroupsHandler({ scheduleRepository }));
+	bot.command(
+		/^get_groups(?:\s+(.+))?$/i,
+		createGetGroupsHandler({ scheduleRepository }),
+	);
+
+	bot.command(
+		/^get_teachers(?:\s+(.+))?$/i,
+		createGetTeachersHandler({ scheduleRepository }),
+	);
+
+	bot.action(
+		/^groups:(\d+):(.*)$/,
+		createGetGroupsPageHandler({ scheduleRepository }),
+	);
+
+	bot.action(
+		/^teachers:(\d+):(.*)$/,
+		createGetTeachersPageHandler({ scheduleRepository }),
+	);
 
 	bot.on("message_created", async (ctx) => {
 		const text = ctx.message?.body?.text;

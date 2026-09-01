@@ -24,6 +24,7 @@ export function createSetTeacherHandler({
 			await ctx.reply("Не удалось сохранить преподавателя. Попробуйте ещё раз");
 			return;
 		}
+
 		await ctx.reply(`Расписание для преподавателя ${value} установлено`);
 	};
 }

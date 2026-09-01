@@ -1,16 +1,46 @@
+import { createPaginationKeyboard } from "../pagePayload.js";
+
 export function createGetGroupsHandler({ scheduleRepository }) {
 	return async function getGroupsHandler(ctx) {
-		const groups = await scheduleRepository.getGroupsAsync();
+		const search = ctx.match?.[1]?.replace(/\s+/g, " ").trim() ?? "";
 
-		if (groups.length === 0) {
-			await ctx.reply("Список групп пустой");
+		const page = 1;
+
+		const groups = await scheduleRepository.getGroupsAsync({
+			search,
+			page,
+			pageSize: 20,
+		});
+
+		if (groups.items.length === 0) {
+			await ctx.reply("Группы не найдены");
 			return;
 		}
-		const groupNames = groups
-			.slice(0, 20)
+
+		const groupNames = groups.items
 			.map((group) => `• ${group.GroupName}`)
 			.join("\n");
 
-		await ctx.reply(`Первые 20 групп:\n${groupNames}`);
+		const hasPagination = page > 1 || groups.hasNext;
+
+		const text = [
+			`Группы по запросу «${search || "все"}»`,
+			hasPagination ? `Страница ${page}` : null,
+			"",
+			groupNames,
+		]
+			.filter((line) => line !== null)
+			.join("\n");
+
+		const attachments = createPaginationKeyboard({
+			type: "groups",
+			page,
+			search,
+			hasNext: groups.hasNext,
+		});
+
+		await ctx.reply(text, {
+			attachments,
+		});
 	};
 }

@@ -5,20 +5,42 @@ export class ScheduleRepository {
 		this.#pool = pool;
 	}
 
-	async getGroupsAsync() {
+	async getGroupsAsync({ search = "", page = 1, pageSize = 20 } = {}) {
+		const offset = (page - 1) * pageSize;
+
 		const result = await this.#pool.query(
-			'SELECT "Id", "GroupName" FROM "Groups"',
+			`
+			SELECT "Id", "GroupName"
+			FROM "Groups"
+			WHERE "GroupName" ILIKE $1
+			ORDER BY "GroupName", "Id"
+			OFFSET $2 LIMIT $3
+			`,
+			[`%${search}%`, offset, pageSize + 1],
 		);
 
-		return result.rows;
+		return {
+			items: result.rows.slice(0, pageSize),
+			hasNext: result.rows.length > pageSize,
+		};
 	}
 
-	async getTeachersAsync() {
+	async getTeachersAsync({ search = "", page = 1, pageSize = 20 } = {}) {
+		const offset = (page - 1) * pageSize;
 		const result = await this.#pool.query(
-			'SELECT "Id", "Name" FROM "Teachers"',
+			`
+			SELECT "Name"
+			FROM "Teachers"
+			WHERE "Name" ILIKE $1
+			ORDER BY "Name", "Id"
+			OFFSET $2 LIMIT $3
+			`,
+			[`%${search}%`, offset, pageSize + 1],
 		);
-
-		return result.rows;
+		return {
+			items: result.rows.slice(0, pageSize),
+			hasNext: result.rows.length > pageSize,
+		};
 	}
 
 	async getAuditoriesAsync() {
