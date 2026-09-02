@@ -1,5 +1,10 @@
-import { messages } from "../messages.js";
+import { createOnboardingMessage } from "../messages.js";
 
-export async function startHandler(ctx) {
-	await ctx.reply(messages.hello, { format: "markdown" });
+export function createStartHandler({ userRepository }) {
+	return async function startHandler(ctx) {
+		const selection = await userRepository.getCurrentSelection(ctx.chatId);
+		const text = createOnboardingMessage(selection);
+
+		await ctx.reply(text, { format: "markdown" });
+	};
 }

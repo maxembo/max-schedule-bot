@@ -1,3 +1,5 @@
+import { createTeacherSaveMessage } from "../messages.js";
+
 export function createSetTeacherHandler({
 	userRepository,
 	scheduleRepository,
@@ -25,6 +27,7 @@ export function createSetTeacherHandler({
 			return;
 		}
 
-		await ctx.reply(`Расписание для преподавателя ${value} установлено`);
+		const text = createTeacherSaveMessage(value);
+		await ctx.reply(text, { format: "markdown" });
 	};
 }
