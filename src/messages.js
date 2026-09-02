@@ -6,6 +6,7 @@ const scheduleCommands = [
 	"📅 Получить расписание:",
 	"`/today` — на сегодня",
 	"`/tomorrow` — на завтра",
+	"`/schedule 09.06.2026` — на выбранную дату",
 ].join("\n");
 
 function formatCurrentSelection(selection) {

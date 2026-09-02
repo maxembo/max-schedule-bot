@@ -6,6 +6,7 @@ import { createSetGroupHandler } from "./handlers/setGroupHandler.js";
 import { createSetTeacherHandler } from "./handlers/setTeacherHandler.js";
 import { createGetScheduleHandler } from "./handlers/getScheduleHandler.js";
 import { createStartHandler } from "./handlers/startHandler.js";
+import { createGetScheduleByDateHandler } from "./handlers/getScheduleByDateHandler.js";
 
 export function createApp({
 	bot,
@@ -23,6 +24,10 @@ export function createApp({
 		{
 			name: "help",
 			description: "Показать инструкцию",
+		},
+		{
+			name: "schedule",
+			description: "Получить расписание по выбранной дате",
 		},
 		{
 			name: "today",
@@ -53,6 +58,11 @@ export function createApp({
 	bot.on("bot_started", startHandler);
 
 	bot.command(/^(?:start|help)$/i, startHandler);
+
+	bot.command(
+		/^schedule(?:\s+(.+))?$/i,
+		createGetScheduleByDateHandler({ scheduleService }),
+	);
 
 	bot.command(
 		/^(?:get|today)$/i,

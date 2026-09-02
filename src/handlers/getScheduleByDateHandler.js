@@ -1,0 +1,28 @@
+import { formatSchedule } from "../formatters/scheduleFormatter.js";
+import { parseScheduleDate } from "../scheduleDate.js";
+
+export function createGetScheduleByDateHandler({ scheduleService }) {
+	return async function getScheduleByDateHandler(ctx) {
+		const value = ctx.match?.[1]?.trim();
+		if (!value) {
+			await ctx.reply("Использованиe: /schedule ДД.ММ.ГГГГ");
+			return;
+		}
+
+		const date = parseScheduleDate(value);
+		if (!date) {
+			await ctx.reply(
+				"Некорректная дата. Используйте формат ДД.ММ.ГГГГ, например: /schedule 09.06.2026",
+			);
+			return;
+		}
+
+		const result = await scheduleService.getScheduleAsync({
+			chatId: ctx.chatId,
+			date,
+		});
+
+		const text = formatSchedule(result);
+		await ctx.reply(text);
+	};
+}
