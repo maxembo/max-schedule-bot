@@ -4,8 +4,8 @@ import { createGetTeachersPageHandler } from "./handlers/getTeachersPageHandler.
 import { createGetTeachersHandler } from "./handlers/getTeachersHandler.js";
 import { createSetGroupHandler } from "./handlers/setGroupHandler.js";
 import { createSetTeacherHandler } from "./handlers/setTeacherHandler.js";
-import { startHandler } from "./handlers/startHandler.js";
 import { createGetScheduleHandler } from "./handlers/getScheduleHandler.js";
+import { createStartHandler } from "./handlers/startHandler.js";
 
 export function createApp({
 	bot,
@@ -13,10 +13,16 @@ export function createApp({
 	userRepository,
 	scheduleService,
 }) {
+	const startHandler = createStartHandler({ userRepository });
+
 	bot.api.setMyCommands([
 		{
 			name: "start",
 			description: "Приветственное сообщение",
+		},
+		{
+			name: "help",
+			description: "Показать инструкцию",
 		},
 		{
 			name: "today",
@@ -46,7 +52,7 @@ export function createApp({
 
 	bot.on("bot_started", startHandler);
 
-	bot.command(/^start$/i, startHandler);
+	bot.command(/^(?:start|help)$/i, startHandler);
 
 	bot.command(
 		/^(?:get|today)$/i,

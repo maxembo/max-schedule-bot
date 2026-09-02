@@ -1,3 +1,5 @@
+import { createGroupSaveMessage } from "../messages.js";
+
 export function createSetGroupHandler({ userRepository, scheduleRepository }) {
 	return async function setGroupHandler(ctx) {
 		const value = ctx.match?.[1]?.replace(/\s+/g, " ").trim();
@@ -21,6 +23,8 @@ export function createSetGroupHandler({ userRepository, scheduleRepository }) {
 			await ctx.reply("Не удалось сохранить группу. Попробуйте ещё раз");
 			return;
 		}
-		await ctx.reply(`Группа ${value} установлена`);
+
+		const text = createGroupSaveMessage(value);
+		await ctx.reply(text, { format: "markdown" });
 	};
 }
