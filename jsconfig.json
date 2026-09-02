@@ -1,0 +1,14 @@
+{
+	"compilerOptions": {
+		"checkJs": true,
+		"noEmit": true,
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext",
+		"target": "ES2024",
+		"noImplicitAny": false,
+		"useUnknownInCatchVariables": false,
+		"skipLibCheck": true
+	},
+	"include": ["src/**/*.js", "db/migrations/**/*.js"],
+	"exclude": ["node_modules"]
+}
