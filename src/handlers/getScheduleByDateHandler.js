@@ -1,5 +1,6 @@
 import { formatSchedule } from "../formatters/scheduleFormatter.js";
 import { parseScheduleDate } from "../scheduleDate.js";
+import { createScheduleNavigationKeyboard } from "../scheduleKeyboard.js";
 
 export function createGetScheduleByDateHandler({ scheduleService }) {
 	return async function getScheduleByDateHandler(ctx) {
@@ -23,6 +24,12 @@ export function createGetScheduleByDateHandler({ scheduleService }) {
 		});
 
 		const text = formatSchedule(result);
-		await ctx.reply(text);
+
+		const attachments =
+			result.status === "not_selected"
+				? []
+				: createScheduleNavigationKeyboard({ selectedDate: date });
+
+		await ctx.reply(text, { attachments });
 	};
 }

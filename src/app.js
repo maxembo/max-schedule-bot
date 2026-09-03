@@ -7,6 +7,8 @@ import { createSetTeacherHandler } from "./handlers/setTeacherHandler.js";
 import { createGetScheduleHandler } from "./handlers/getScheduleHandler.js";
 import { createStartHandler } from "./handlers/startHandler.js";
 import { createGetScheduleByDateHandler } from "./handlers/getScheduleByDateHandler.js";
+import { createScheduleCallbackHandler } from "./handlers/scheduleCallbackHandler.js";
+import { createScheduleWeekCallbackHandler } from "./handlers/scheduleWeekCallbackHandler.js";
 
 export function createApp({
 	bot,
@@ -93,6 +95,13 @@ export function createApp({
 		/^get_teachers(?:\s+(.+))?$/i,
 		createGetTeachersHandler({ scheduleRepository }),
 	);
+
+	bot.action(
+		/^schedule:(.*)$/,
+		createScheduleCallbackHandler({ scheduleService }),
+	);
+
+	bot.action(/^week:(.*)$/, createScheduleWeekCallbackHandler());
 
 	bot.action(
 		/^groups:(\d+):(.*)$/,
