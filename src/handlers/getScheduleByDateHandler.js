@@ -5,7 +5,7 @@ export function createGetScheduleByDateHandler({ scheduleService }) {
 	return async function getScheduleByDateHandler(ctx) {
 		const value = ctx.match?.[1]?.trim();
 		if (!value) {
-			await ctx.reply("Использованиe: /schedule ДД.ММ.ГГГГ");
+			await ctx.reply("Использование: /schedule ДД.ММ.ГГГГ");
 			return;
 		}
 
