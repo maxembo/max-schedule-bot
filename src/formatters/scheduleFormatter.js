@@ -35,18 +35,29 @@ export function formatSchedule(result) {
 		);
 	}
 
+	if (result.status === "selection_unavailable") {
+		return [
+			formatSelection(result),
+			"",
+			"Этот вариант больше не найден в справочнике расписания.",
+			"Выберите группу или преподавателя заново.",
+		].join("\n");
+	}
+
 	if (result.status === "no_lessons") {
-		return `На ${formatDate(result.date)} занятий нет`;
+		return [
+			`Расписание на ${formatDate(result.date)}`,
+			formatSelection(result),
+			"",
+			"Занятий нет.",
+		].join("\n");
 	}
 
 	if (result.status !== "success") {
 		throw new Error(`Неизвестный статус расписания: ${result.status}`);
 	}
 
-	const selection =
-		result.selectionType === "group"
-			? `Группа: ${result.selectionValue}`
-			: `Преподаватель: ${result.selectionValue}`;
+	const selection = formatSelection(result);
 
 	const lessons = result.lessons.map(formatLesson).join("\n\n");
 
@@ -56,4 +67,10 @@ export function formatSchedule(result) {
 		"",
 		lessons,
 	].join("\n");
+}
+
+function formatSelection(result) {
+	return result.selectionType === "group"
+		? `🎓 Группа: ${result.selectionValue}`
+		: `👨‍🏫 Преподаватель: ${result.selectionValue}`;
 }

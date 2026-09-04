@@ -17,10 +17,11 @@ export function createScheduleCallbackHandler({ scheduleService }) {
 
 		const text = formatSchedule(result);
 
-		const attachments =
-			result.status === "not_selected"
-				? []
-				: createScheduleNavigationKeyboard({ selectedDate: date });
+		const attachments = ["not_selected", "selection_unavailable"].includes(
+			result.status,
+		)
+			? []
+			: createScheduleNavigationKeyboard({ selectedDate: date });
 
 		await ctx.answerOnCallback({ message: { text, attachments } });
 	};

@@ -10,28 +10,62 @@ export class ScheduleService {
 	}
 
 	async getScheduleAsync({ chatId, date }) {
-		const selection = await this.#userRepository.getCurrentSelection(chatId);
-		if (!selection?.searchValue) {
-			return { status: "not_selected", date };
-		}
+		const selections = await this.#userRepository.getSelections(chatId);
 		let lessons;
 		let selectionType;
+		let selectionValue;
 
-		switch (selection.currentStatus) {
-			case UserSelectionType.GROUP:
+		switch (selections?.activeType) {
+			case UserSelectionType.GROUP: {
 				selectionType = "group";
+
+				selectionValue = selections.groupName;
+				if (!selectionValue) {
+					return { status: "not_selected", date };
+				}
+
+				const isAvailable =
+					await this.#scheduleRepository.isValidGroupAsync(selectionValue);
+				if (!isAvailable) {
+					return {
+						status: "selection_unavailable",
+						date,
+						selectionType,
+						selectionValue,
+					};
+				}
+
 				lessons = await this.#scheduleRepository.getScheduleByGroupAsync({
 					date,
-					groupName: selection.searchValue,
+					groupName: selectionValue,
 				});
 				break;
-			case UserSelectionType.TEACHER:
+			}
+			case UserSelectionType.TEACHER: {
 				selectionType = "teacher";
+
+				selectionValue = selections.teacherName;
+				if (!selectionValue) {
+					return { status: "not_selected", date };
+				}
+
+				const isAvailable =
+					await this.#scheduleRepository.isValidTeacherAsync(selectionValue);
+				if (!isAvailable) {
+					return {
+						status: "selection_unavailable",
+						date,
+						selectionType,
+						selectionValue,
+					};
+				}
+
 				lessons = await this.#scheduleRepository.getScheduleByTeacherAsync({
 					date,
-					teacherName: selection.searchValue,
+					teacherName: selectionValue,
 				});
 				break;
+			}
 			default:
 				return { status: "not_selected", date };
 		}
@@ -39,7 +73,7 @@ export class ScheduleService {
 			status: lessons.length === 0 ? "no_lessons" : "success",
 			date,
 			selectionType,
-			selectionValue: selection.searchValue,
+			selectionValue,
 			lessons,
 		};
 	}

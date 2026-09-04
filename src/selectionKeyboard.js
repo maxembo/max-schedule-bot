@@ -1,11 +1,18 @@
 import { Keyboard } from "@maxhub/max-bot-api";
 import { createPagePayload, createSelectionPayload } from "./pagePayload.js";
+import { UserSelectionType } from "./userSelectionType.js";
 
 function createSelectionModePayload(selection) {
 	return `choose:${selection}`;
 }
 
-export function createSelectionKeyboard() {
+export function createSelectionKeyboard(selections) {
+	const hasActiveSelection =
+		(selections?.activeType === UserSelectionType.GROUP &&
+			Boolean(selections.groupName)) ||
+		(selections?.activeType === UserSelectionType.TEACHER &&
+			Boolean(selections.teacherName));
+
 	const groupButton = Keyboard.button.callback(
 		"🎓 Выбрать группу",
 		createSelectionModePayload("group"),
@@ -16,7 +23,35 @@ export function createSelectionKeyboard() {
 		createSelectionModePayload("teacher"),
 	);
 
-	return [Keyboard.inlineKeyboard([[groupButton, teacherButton]])];
+	const rows = [[groupButton], [teacherButton]];
+
+	if (
+		selections?.groupName &&
+		selections.activeType !== UserSelectionType.GROUP
+	) {
+		rows.push([
+			Keyboard.button.callback("🔄 Переключиться на группу", "activate:group"),
+		]);
+	}
+
+	if (
+		selections?.teacherName &&
+		selections.activeType !== UserSelectionType.TEACHER
+	) {
+		rows.push([
+			Keyboard.button.callback(
+				"🔄 Переключиться на преподавателя",
+				"activate:teacher",
+			),
+		]);
+	}
+
+	if (hasActiveSelection) {
+		rows.push([Keyboard.button.callback("📅 Расписание", "menu:schedule")]);
+	}
+
+	rows.push([Keyboard.button.callback("❓ Помощь", "menu:help")]);
+	return [Keyboard.inlineKeyboard(rows)];
 }
 
 export function createSelectionResultsKeyboard({
@@ -78,5 +113,15 @@ export function createSelectionResultsKeyboard({
 		return [];
 	}
 
+	rows.push([Keyboard.button.callback("🏠 Главное меню", "menu:home")]);
+
 	return [Keyboard.inlineKeyboard(rows)];
+}
+
+export function createBackToMainKeyboard() {
+	return [
+		Keyboard.inlineKeyboard([
+			[Keyboard.button.callback("🏠 Главное меню", "menu:home")],
+		]),
+	];
 }

@@ -12,6 +12,9 @@ import { createScheduleWeekCallbackHandler } from "./handlers/scheduleWeekCallba
 import { createSelectionPromptHandler } from "./handlers/selectionPromptHandler.js";
 import { createSelectionResultHandler } from "./handlers/selectionResultHandler.js";
 import { createSelectionSearchHandler } from "./handlers/selectionSearchHandler.js";
+import { createActiveSelectionHandler } from "./handlers/activeSelectionHandler.js";
+import { createHelpHandler } from "./handlers/helpHandler.js";
+import { createMenuCallbackHandler } from "./handlers/menuCallbackHandler.js";
 
 export function createApp({
 	bot,
@@ -67,7 +70,9 @@ export function createApp({
 
 	bot.on("bot_started", startHandler);
 
-	bot.command(/^(?:start|help)$/i, startHandler);
+	bot.command(/^start$/i, startHandler);
+
+	bot.command(/^help$/i, createHelpHandler());
 
 	bot.command(
 		/^schedule(?:\s+(.+))?$/i,
@@ -102,6 +107,16 @@ export function createApp({
 	bot.command(
 		/^get_teachers(?:\s+(.+))?$/i,
 		createGetTeachersHandler({ scheduleRepository }),
+	);
+
+	bot.action(
+		/^menu:(home|schedule|help)$/,
+		createMenuCallbackHandler({ userRepository, conversationStateRepository }),
+	);
+
+	bot.action(
+		/^activate:(group|teacher)$/,
+		createActiveSelectionHandler({ userRepository }),
 	);
 
 	bot.action(
