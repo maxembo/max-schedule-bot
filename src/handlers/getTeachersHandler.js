@@ -1,26 +1,26 @@
-import { createPaginationKeyboard } from "../pagePayload.js";
+import { createSelectionResultsKeyboard } from "../selectionKeyboard.js";
 
 export function createGetTeachersHandler({ scheduleRepository }) {
 	return async function getTeachersHandler(ctx) {
 		const search = ctx.match?.[1]?.replace(/\s+/g, " ").trim() ?? "";
 		const page = 1;
 
-		const teachers = await scheduleRepository.getTeachersAsync({
+		const result = await scheduleRepository.getTeachersAsync({
 			search,
 			page,
-			pageSize: 20,
+			pageSize: 10,
 		});
 
-		if (teachers.items.length === 0) {
+		if (result.items.length === 0) {
 			await ctx.reply("Преподаватели не найдены");
 			return;
 		}
 
-		const teacherNames = teachers.items
+		const teacherNames = result.items
 			.map((teacher) => `• ${teacher.Name}`)
 			.join("\n");
 
-		const hasPagination = page > 1 || teachers.hasNext;
+		const hasPagination = page > 1 || result.hasNext;
 
 		const text = [
 			`Преподаватели по запросу «${search || "все"}»`,
@@ -31,11 +31,12 @@ export function createGetTeachersHandler({ scheduleRepository }) {
 			.filter((line) => line !== null)
 			.join("\n");
 
-		const attachments = createPaginationKeyboard({
-			type: "teachers",
+		const attachments = createSelectionResultsKeyboard({
+			type: "teacher",
+			items: result.items,
 			page,
 			search,
-			hasNext: teachers.hasNext,
+			hasNext: result.hasNext,
 		});
 
 		await ctx.reply(text, {

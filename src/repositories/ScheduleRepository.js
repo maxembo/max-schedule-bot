@@ -29,7 +29,7 @@ export class ScheduleRepository {
 		const offset = (page - 1) * pageSize;
 		const result = await this.#pool.query(
 			`
-			SELECT "Name"
+			SELECT "Id","Name"
 			FROM "Teachers"
 			WHERE "Name" ILIKE $1
 			ORDER BY "Name", "Id"
@@ -81,6 +81,32 @@ export class ScheduleRepository {
 			selectionColumn: 't."Name"',
 			selectionValue: teacherName,
 		});
+	}
+
+	async getGroupByIdAsync(groupId) {
+		const result = await this.#pool.query(
+			`
+			SELECT "Id", "GroupName"
+			FROM "Groups"
+			WHERE "Id" = $1
+			`,
+			[groupId],
+		);
+
+		return result.rows[0] ?? null;
+	}
+
+	async getTeacherByIdAsync(teacherId) {
+		const result = await this.#pool.query(
+			`
+			SELECT "Id", "Name"
+			FROM "Teachers"
+			WHERE "Id" = $1
+			`,
+			[teacherId],
+		);
+
+		return result.rows[0] ?? null;
 	}
 
 	async #getScheduleAsync({ date, selectionColumn, selectionValue }) {
