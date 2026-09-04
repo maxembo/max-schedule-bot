@@ -36,6 +36,7 @@ export function createScheduleNavigationKeyboard({ selectedDate }) {
 		Keyboard.inlineKeyboard([
 			[todayButton, tomorrowButton],
 			[selectedDateButton],
+			[Keyboard.button.callback("🏠 Главное меню", "menu:home")],
 		]),
 	];
 }
@@ -73,7 +74,13 @@ export function createScheduleWeekKeyboard({ anchorDate, selectedDate }) {
 	];
 
 	return [
-		Keyboard.inlineKeyboard([firstRow, secondRow, thirdRow, weekNavigationRow]),
+		Keyboard.inlineKeyboard([
+			firstRow,
+			secondRow,
+			thirdRow,
+			weekNavigationRow,
+			[Keyboard.button.callback("🏠 Главное меню", "menu:home")],
+		]),
 	];
 }
 

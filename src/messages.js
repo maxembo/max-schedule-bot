@@ -9,26 +9,52 @@ const scheduleCommands = [
 	"`/schedule 09.06.2026` — на выбранную дату",
 ].join("\n");
 
-function formatCurrentSelection(selection) {
-	if (!selection?.searchValue) {
+function formatCurrentSelections(selections) {
+	if (!selections?.groupName && !selections?.teacherName) {
 		return "⚙️ Расписание пока не настроено.";
 	}
 
-	switch (selection.currentStatus) {
-		case UserSelectionType.GROUP:
-			return `🎓 Сейчас выбрана группа: ${selection.searchValue}`;
-		case UserSelectionType.TEACHER:
-			return `👨‍🏫 Сейчас выбран преподаватель: ${selection.searchValue}`;
-		default:
-			return "⚙️ Расписание пока не настроено.";
-	}
+	const groupMarker =
+		selections.activeType === UserSelectionType.GROUP ? "✅" : "▫️";
+	const teacherMarker =
+		selections.activeType === UserSelectionType.TEACHER ? "✅" : "▫️";
+
+	return [
+		`${groupMarker} Группа: ${selections.groupName ?? "не выбрана"}`,
+		`${teacherMarker} Преподаватель: ${selections.teacherName ?? "не выбран"}`,
+	].join("\n");
 }
 
-export function createOnboardingMessage(selection) {
+export function createOnboardingMessage(selections) {
 	return [
 		greeting,
-		"Я помогу узнать расписание занятий для вашей группы или преподавателя.",
-		formatCurrentSelection(selection),
+		"",
+		formatCurrentSelections(selections),
+		"",
+		"Выберите действие с помощью кнопок ниже.",
+		"`/help` — показать список команд.",
+	].join("\n");
+}
+
+export function createGroupSaveMessage(groupName) {
+	return [
+		`✅ Группа выбрана: ${groupName}`,
+		"",
+		"Выберите дату расписания:",
+	].join("\n");
+}
+
+export function createTeacherSaveMessage(teacherName) {
+	return [
+		`✅ Преподаватель выбран: ${teacherName}`,
+		"",
+		"Выберите дату расписания:",
+	].join("\n");
+}
+
+export function createHelpMessage() {
+	return [
+		"📖 **Команды бота**",
 		"",
 		"🎓 Расписание группы:",
 		"`/get_groups ИВТ` — найти группу",
@@ -37,20 +63,6 @@ export function createOnboardingMessage(selection) {
 		"👨‍🏫 Расписание преподавателя:",
 		"`/get_teachers Иванов` — найти преподавателя",
 		"`/set_teacher Иванов И.И.` — сохранить преподавателя",
-		"",
-		scheduleCommands,
-		"",
-		"`/help` — повторно показать эту инструкцию",
-	].join("\n");
-}
-
-export function createGroupSaveMessage(groupName) {
-	return [`✅ Группа ${groupName} сохранена.`, "", scheduleCommands].join("\n");
-}
-
-export function createTeacherSaveMessage(teacherName) {
-	return [
-		`✅ Преподаватель ${teacherName} сохранен.`,
 		"",
 		scheduleCommands,
 	].join("\n");

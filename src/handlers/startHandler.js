@@ -6,15 +6,15 @@ export function createStartHandler({
 	conversationStateRepository,
 }) {
 	return async function startHandler(ctx) {
-		const selection = await userRepository.getCurrentSelection(ctx.chatId);
+		const selections = await userRepository.getSelections(ctx.chatId);
 
 		await conversationStateRepository.clearAsync(ctx.chatId);
 
-		const text = createOnboardingMessage(selection);
+		const text = createOnboardingMessage(selections);
 
 		await ctx.reply(text, {
 			format: "markdown",
-			attachments: createSelectionKeyboard(),
+			attachments: createSelectionKeyboard(selections),
 		});
 	};
 }

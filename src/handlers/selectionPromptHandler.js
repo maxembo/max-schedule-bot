@@ -1,4 +1,5 @@
 import { ConversationMode } from "../conversationMode.js";
+import { createBackToMainKeyboard } from "../selectionKeyboard.js";
 
 export function createSelectionPromptHandler({ conversationStateRepository }) {
 	const prompts = {
@@ -17,6 +18,8 @@ export function createSelectionPromptHandler({ conversationStateRepository }) {
 
 		await conversationStateRepository.setSearchModeAsync(ctx.chatId, mode);
 
-		await ctx.answerOnCallback({ message: { text: prompt, attachments: [] } });
+		await ctx.answerOnCallback({
+			message: { text: prompt, attachments: createBackToMainKeyboard() },
+		});
 	};
 }
