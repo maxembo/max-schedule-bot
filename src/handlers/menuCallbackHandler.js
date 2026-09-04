@@ -40,6 +40,8 @@ export function createMenuCallbackHandler({
 				});
 				return;
 			case "help":
+				await conversationStateRepository.clearAsync(ctx.chatId);
+
 				await ctx.answerOnCallback({
 					message: {
 						text: createHelpMessage(),

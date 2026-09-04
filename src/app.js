@@ -72,7 +72,7 @@ export function createApp({
 
 	bot.command(/^start$/i, startHandler);
 
-	bot.command(/^help$/i, createHelpHandler());
+	bot.command(/^help$/i, createHelpHandler({ conversationStateRepository }));
 
 	bot.command(
 		/^schedule(?:\s+(.+))?$/i,

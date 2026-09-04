@@ -1,4 +1,6 @@
 import { createGroupSaveMessage } from "../messages.js";
+import { getScheduleDate } from "../scheduleDate.js";
+import { createScheduleNavigationKeyboard } from "../scheduleKeyboard.js";
 
 export function createSetGroupHandler({ userSelectionService }) {
 	return async function setGroupHandler(ctx) {
@@ -25,6 +27,12 @@ export function createSetGroupHandler({ userSelectionService }) {
 		}
 
 		const text = createGroupSaveMessage(value);
-		await ctx.reply(text, { format: "markdown" });
+		const selectedDate = getScheduleDate();
+		const attachments = createScheduleNavigationKeyboard({ selectedDate });
+
+		await ctx.reply(text, {
+			format: "markdown",
+			attachments,
+		});
 	};
 }

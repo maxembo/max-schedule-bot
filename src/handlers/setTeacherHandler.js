@@ -1,4 +1,6 @@
 import { createTeacherSaveMessage } from "../messages.js";
+import { getScheduleDate } from "../scheduleDate.js";
+import { createScheduleNavigationKeyboard } from "../scheduleKeyboard.js";
 
 export function createSetTeacherHandler({ userSelectionService }) {
 	return async function setTeacherHandler(ctx) {
@@ -25,6 +27,12 @@ export function createSetTeacherHandler({ userSelectionService }) {
 		}
 
 		const text = createTeacherSaveMessage(value);
-		await ctx.reply(text, { format: "markdown" });
+		const selectedDate = getScheduleDate();
+		const attachments = createScheduleNavigationKeyboard({ selectedDate });
+
+		await ctx.reply(text, {
+			format: "markdown",
+			attachments,
+		});
 	};
 }
