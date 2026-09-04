@@ -1,6 +1,6 @@
 import { createGroupSaveMessage } from "../messages.js";
 
-export function createSetGroupHandler({ userRepository, scheduleRepository }) {
+export function createSetGroupHandler({ userSelectionService }) {
 	return async function setGroupHandler(ctx) {
 		const value = ctx.match?.[1]?.replace(/\s+/g, " ").trim();
 
@@ -9,15 +9,15 @@ export function createSetGroupHandler({ userRepository, scheduleRepository }) {
 			return;
 		}
 
-		const isValid = await scheduleRepository.isValidGroupAsync(value);
-
-		if (!isValid) {
-			await ctx.reply("Такой группы нет :(");
-			return;
-		}
-
 		try {
-			await userRepository.setGroup(ctx.chatId, value);
+			const selectedName = await userSelectionService.setGroupAsync({
+				chatId: ctx.chatId,
+				groupName: value,
+			});
+			if (!selectedName) {
+				await ctx.reply("Такой группы нет :(");
+				return;
+			}
 		} catch (error) {
 			console.error("Не удалось сохранить группу", error);
 			await ctx.reply("Не удалось сохранить группу. Попробуйте ещё раз");

@@ -1,4 +1,4 @@
-import { createPaginationKeyboard } from "../pagePayload.js";
+import { createSelectionResultsKeyboard } from "../selectionKeyboard.js";
 
 export function createGetTeachersPageHandler({ scheduleRepository }) {
 	return async function getTeachersPageHandler(ctx) {
@@ -25,7 +25,7 @@ export function createGetTeachersPageHandler({ scheduleRepository }) {
 		const result = await scheduleRepository.getTeachersAsync({
 			search,
 			page,
-			pageSize: 20,
+			pageSize: 10,
 		});
 
 		if (result.items.length === 0) {
@@ -50,8 +50,9 @@ export function createGetTeachersPageHandler({ scheduleRepository }) {
 			.filter((line) => line !== null)
 			.join("\n");
 
-		const attachments = createPaginationKeyboard({
-			type: "teachers",
+		const attachments = createSelectionResultsKeyboard({
+			type: "teacher",
+			items: result.items,
 			page,
 			search,
 			hasNext: result.hasNext,

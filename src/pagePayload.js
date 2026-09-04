@@ -1,5 +1,9 @@
 import { Keyboard } from "@maxhub/max-bot-api";
 
+export function createSelectionPayload(type, id) {
+	return `select:${type}:${id}`;
+}
+
 export function createPagePayload(type, page, search) {
 	return `${type}:${page}:${encodeURIComponent(search)}`;
 }

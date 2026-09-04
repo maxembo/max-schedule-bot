@@ -9,14 +9,22 @@ import { createStartHandler } from "./handlers/startHandler.js";
 import { createGetScheduleByDateHandler } from "./handlers/getScheduleByDateHandler.js";
 import { createScheduleCallbackHandler } from "./handlers/scheduleCallbackHandler.js";
 import { createScheduleWeekCallbackHandler } from "./handlers/scheduleWeekCallbackHandler.js";
+import { createSelectionPromptHandler } from "./handlers/selectionPromptHandler.js";
+import { createSelectionResultHandler } from "./handlers/selectionResultHandler.js";
+import { createSelectionSearchHandler } from "./handlers/selectionSearchHandler.js";
 
 export function createApp({
 	bot,
 	scheduleRepository,
 	userRepository,
 	scheduleService,
+	conversationStateRepository,
+	userSelectionService,
 }) {
-	const startHandler = createStartHandler({ userRepository });
+	const startHandler = createStartHandler({
+		userRepository,
+		conversationStateRepository,
+	});
 
 	bot.api.setMyCommands([
 		{
@@ -78,12 +86,12 @@ export function createApp({
 
 	bot.command(
 		/^set_group(?:\s+(.+))?$/i,
-		createSetGroupHandler({ userRepository, scheduleRepository }),
+		createSetGroupHandler({ userSelectionService }),
 	);
 
 	bot.command(
 		/^set_teacher(?:\s+(.+))?$/i,
-		createSetTeacherHandler({ userRepository, scheduleRepository }),
+		createSetTeacherHandler({ userSelectionService }),
 	);
 
 	bot.command(
@@ -94,6 +102,16 @@ export function createApp({
 	bot.command(
 		/^get_teachers(?:\s+(.+))?$/i,
 		createGetTeachersHandler({ scheduleRepository }),
+	);
+
+	bot.action(
+		/^choose:(group|teacher)$/,
+		createSelectionPromptHandler({ conversationStateRepository }),
+	);
+
+	bot.action(
+		/^select:(group|teacher):(\d+)$/,
+		createSelectionResultHandler({ userSelectionService }),
 	);
 
 	bot.action(
@@ -113,15 +131,13 @@ export function createApp({
 		createGetTeachersPageHandler({ scheduleRepository }),
 	);
 
-	bot.on("message_created", async (ctx) => {
-		const text = ctx.message?.body?.text;
-
-		if (typeof text !== "string" || text.trim() === "") {
-			return;
-		}
-
-		await ctx.reply("Неизвестная команда");
-	});
+	bot.on(
+		"message_created",
+		createSelectionSearchHandler({
+			conversationStateRepository,
+			scheduleRepository,
+		}),
+	);
 
 	bot.catch((err, ctx) => {
 		console.log(err);

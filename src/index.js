@@ -5,6 +5,8 @@ import { ScheduleRepository } from "./repositories/ScheduleRepository.js";
 import { createPools } from "./db/pool.js";
 import { UserRepository } from "./repositories/UserRepository.js";
 import { ScheduleService } from "./services/ScheduleService.js";
+import { ConversationStateRepository } from "./repositories/ConversationStateRepository.js";
+import { UserSelectionService } from "./services/UserSelectionService.js";
 
 try {
 	const config = loadConfig();
@@ -12,10 +14,17 @@ try {
 
 	const scheduleRepository = new ScheduleRepository(pools.schedule);
 	const userRepository = new UserRepository(pools.users);
+	const conversationStateRepository = new ConversationStateRepository(
+		pools.users,
+	);
 
 	const scheduleService = new ScheduleService({
 		userRepository: userRepository,
 		scheduleRepository: scheduleRepository,
+	});
+	const userSelectionService = new UserSelectionService({
+		userRepository,
+		scheduleRepository,
 	});
 
 	const bot = createApp({
@@ -23,6 +32,8 @@ try {
 		scheduleRepository: scheduleRepository,
 		userRepository: userRepository,
 		scheduleService,
+		conversationStateRepository,
+		userSelectionService,
 	});
 
 	await bot.start();

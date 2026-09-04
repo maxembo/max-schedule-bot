@@ -45,11 +45,13 @@ export function createOnboardingMessage(selection) {
 }
 
 export function createGroupSaveMessage(groupName) {
-	return [`Группа ${groupName} сохранена.`, "", scheduleCommands].join("\n");
+	return [`✅ Группа ${groupName} сохранена.`, "", scheduleCommands].join("\n");
 }
 
 export function createTeacherSaveMessage(teacherName) {
-	return [`Преподаватель ${teacherName} сохранен.`, "", scheduleCommands].join(
-		"\n",
-	);
+	return [
+		`✅ Преподаватель ${teacherName} сохранен.`,
+		"",
+		scheduleCommands,
+	].join("\n");
 }

@@ -1,4 +1,4 @@
-import { createPaginationKeyboard } from "../pagePayload.js";
+import { createSelectionResultsKeyboard } from "../selectionKeyboard.js";
 
 export function createGetGroupsHandler({ scheduleRepository }) {
 	return async function getGroupsHandler(ctx) {
@@ -6,22 +6,22 @@ export function createGetGroupsHandler({ scheduleRepository }) {
 
 		const page = 1;
 
-		const groups = await scheduleRepository.getGroupsAsync({
+		const result = await scheduleRepository.getGroupsAsync({
 			search,
 			page,
-			pageSize: 20,
+			pageSize: 10,
 		});
 
-		if (groups.items.length === 0) {
+		if (result.items.length === 0) {
 			await ctx.reply("Группы не найдены");
 			return;
 		}
 
-		const groupNames = groups.items
+		const groupNames = result.items
 			.map((group) => `• ${group.GroupName}`)
 			.join("\n");
 
-		const hasPagination = page > 1 || groups.hasNext;
+		const hasPagination = page > 1 || result.hasNext;
 
 		const text = [
 			`Группы по запросу «${search || "все"}»`,
@@ -32,11 +32,12 @@ export function createGetGroupsHandler({ scheduleRepository }) {
 			.filter((line) => line !== null)
 			.join("\n");
 
-		const attachments = createPaginationKeyboard({
-			type: "groups",
+		const attachments = createSelectionResultsKeyboard({
+			type: "group",
+			items: result.items,
 			page,
 			search,
-			hasNext: groups.hasNext,
+			hasNext: result.hasNext,
 		});
 
 		await ctx.reply(text, {
