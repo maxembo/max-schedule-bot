@@ -10,7 +10,7 @@ import { UserSelectionService } from "./services/UserSelectionService.js";
 
 try {
 	const config = loadConfig();
-	const pools = createPools(config.postgres);
+	const pools = createPools(config.schedulePostgres, config.usersPostgres);
 
 	const scheduleRepository = new ScheduleRepository(pools.schedule);
 	const userRepository = new UserRepository(pools.users);
