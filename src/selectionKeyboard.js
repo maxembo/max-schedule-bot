@@ -1,12 +1,21 @@
 import { Keyboard } from "@maxhub/max-bot-api";
-import { createPagePayload, createSelectionPayload } from "./pagePayload.js";
+import {
+	createActivationPayload,
+	createSelectionPagePayload,
+	createSelectionPayload,
+} from "./selectionPayload.js";
 import { UserSelectionType } from "./userSelectionType.js";
+import { createScheduleNavigationRows } from "./scheduleKeyboard.js";
+import { getScheduleDate } from "./scheduleDate.js";
 
 function createSelectionModePayload(selection) {
 	return `choose:${selection}`;
 }
 
-export function createSelectionKeyboard(selections) {
+export function createSelectionKeyboard(
+	selections,
+	selectedDate = getScheduleDate(),
+) {
 	const hasActiveSelection =
 		(selections?.activeType === UserSelectionType.GROUP &&
 			Boolean(selections.groupName)) ||
@@ -14,23 +23,32 @@ export function createSelectionKeyboard(selections) {
 			Boolean(selections.teacherName));
 
 	const groupButton = Keyboard.button.callback(
-		"🎓 Выбрать группу",
+		`🎓 ${selections?.groupName ? "Изменить" : "Выбрать"} группу`,
 		createSelectionModePayload("group"),
 	);
 
 	const teacherButton = Keyboard.button.callback(
-		"👨‍🏫 Выбрать преподавателя",
+		`👨‍🏫 ${selections?.teacherName ? "Изменить" : "Выбрать"} преподавателя`,
 		createSelectionModePayload("teacher"),
 	);
 
-	const rows = [[groupButton], [teacherButton]];
+	const rows = [];
+
+	if (hasActiveSelection) {
+		rows.push(...createScheduleNavigationRows({ selectedDate }));
+	}
+
+	rows.push([groupButton], [teacherButton]);
 
 	if (
 		selections?.groupName &&
 		selections.activeType !== UserSelectionType.GROUP
 	) {
 		rows.push([
-			Keyboard.button.callback("🔄 Переключиться на группу", "activate:group"),
+			Keyboard.button.callback(
+				"🔄 Переключиться на группу",
+				createActivationPayload("group", selectedDate),
+			),
 		]);
 	}
 
@@ -41,13 +59,9 @@ export function createSelectionKeyboard(selections) {
 		rows.push([
 			Keyboard.button.callback(
 				"🔄 Переключиться на преподавателя",
-				"activate:teacher",
+				createActivationPayload("teacher", selectedDate),
 			),
 		]);
-	}
-
-	if (hasActiveSelection) {
-		rows.push([Keyboard.button.callback("📅 Расписание", "menu:schedule")]);
 	}
 
 	rows.push([Keyboard.button.callback("❓ Помощь", "menu:help")]);
@@ -91,7 +105,7 @@ export function createSelectionResultsKeyboard({
 		paginationButtons.push(
 			Keyboard.button.callback(
 				"⬅️ Назад",
-				createPagePayload(configuration.pageType, page - 1, search),
+				createSelectionPagePayload(configuration.pageType, page - 1, search),
 			),
 		);
 	}
@@ -100,7 +114,7 @@ export function createSelectionResultsKeyboard({
 		paginationButtons.push(
 			Keyboard.button.callback(
 				"Далее ➡️",
-				createPagePayload(configuration.pageType, page + 1, search),
+				createSelectionPagePayload(configuration.pageType, page + 1, search),
 			),
 		);
 	}

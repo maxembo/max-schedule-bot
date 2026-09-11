@@ -1,10 +1,10 @@
-import { createSelectionResultsKeyboard } from "../selectionKeyboard.js";
+import { createSelectionResultsKeyboard } from "../../selectionKeyboard.js";
 
-export function createSelectionSearchHandler({
+export function createSelectionSearchMessageHandler({
 	conversationStateRepository,
 	scheduleRepository,
 }) {
-	return async function selectionSearchHandler(ctx) {
+	return async function selectionSearchMessageHandler(ctx) {
 		const searchStrategies = {
 			group: {
 				search: (parameters) => scheduleRepository.getGroupsAsync(parameters),

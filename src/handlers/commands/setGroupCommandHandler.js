@@ -1,9 +1,9 @@
-import { createGroupSaveMessage } from "../messages.js";
-import { getScheduleDate } from "../scheduleDate.js";
-import { createScheduleNavigationKeyboard } from "../scheduleKeyboard.js";
+import { createGroupSaveMessage } from "../../messages.js";
+import { getScheduleDate } from "../../scheduleDate.js";
+import { createScheduleNavigationKeyboard } from "../../scheduleKeyboard.js";
 
-export function createSetGroupHandler({ userSelectionService }) {
-	return async function setGroupHandler(ctx) {
+export function createSetGroupCommandHandler({ userSelectionService }) {
+	return async function setGroupCommandHandler(ctx) {
 		const value = ctx.match?.[1]?.replace(/\s+/g, " ").trim();
 
 		if (!value) {

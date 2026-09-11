@@ -1,11 +1,12 @@
-import {
-	createGroupSaveMessage,
-	createTeacherSaveMessage,
-} from "../messages.js";
-import { getScheduleDate } from "../scheduleDate.js";
-import { createScheduleNavigationKeyboard } from "../scheduleKeyboard.js";
+import { formatSchedule } from "../../formatters/scheduleFormatter.js";
+import { getScheduleDate } from "../../scheduleDate.js";
+import { createSelectionKeyboard } from "../../selectionKeyboard.js";
 
-export function createSelectionResultHandler({ userSelectionService }) {
+export function createSelectionResultActionHandler({
+	userSelectionService,
+	userRepository,
+	scheduleService,
+}) {
 	const saveStrategies = {
 		group: {
 			save: (chatId, id) =>
@@ -13,7 +14,6 @@ export function createSelectionResultHandler({ userSelectionService }) {
 					chatId,
 					groupId: id,
 				}),
-			createMessage: createGroupSaveMessage,
 		},
 		teacher: {
 			save: (chatId, id) =>
@@ -21,10 +21,9 @@ export function createSelectionResultHandler({ userSelectionService }) {
 					chatId,
 					teacherId: id,
 				}),
-			createMessage: createTeacherSaveMessage,
 		},
 	};
-	return async function selectionResultHandler(ctx) {
+	return async function selectionResultActionHandler(ctx) {
 		const type = ctx.match?.[1];
 		const id = Number(ctx.match?.[2]);
 		const strategy = saveStrategies[type];
@@ -56,11 +55,24 @@ export function createSelectionResultHandler({ userSelectionService }) {
 		}
 
 		const selectedDate = getScheduleDate();
-		const text = strategy.createMessage(selectedName);
-		const attachments = createScheduleNavigationKeyboard({ selectedDate });
+
+		const result = await scheduleService.getScheduleAsync({
+			chatId: ctx.chatId,
+			date: selectedDate,
+		});
+
+		const selections = await userRepository.getSelections(ctx.chatId);
+		const text = formatSchedule(result);
+
+		const attachments = createSelectionKeyboard(selections, selectedDate);
 
 		await ctx.answerOnCallback({
-			message: { text, format: "markdown", attachments },
+			notification: "Выбор сохранён",
+			message: {
+				text,
+				format: "markdown",
+				attachments,
+			},
 		});
 	};
 }

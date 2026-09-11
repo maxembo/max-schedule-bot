@@ -1,18 +1,23 @@
-import { createOnboardingMessage } from "../messages.js";
-import { createSelectionKeyboard } from "../selectionKeyboard.js";
-import { UserSelectionType } from "../userSelectionType.js";
+import { formatSchedule } from "../../formatters/scheduleFormatter.js";
+import { parseIsoScheduleDate } from "../../scheduleDate.js";
+import { createSelectionKeyboard } from "../../selectionKeyboard.js";
+import { UserSelectionType } from "../../userSelectionType.js";
 
 const activeTypes = Object.freeze({
 	group: UserSelectionType.GROUP,
 	teacher: UserSelectionType.TEACHER,
 });
 
-export function createActiveSelectionHandler({ userRepository }) {
-	return async function activeSelectionHandler(ctx) {
+export function createActiveSelectionActionHandler({
+	userRepository,
+	scheduleService,
+}) {
+	return async function activeSelectionActionHandler(ctx) {
 		const type = ctx.match?.[1];
+		const date = parseIsoScheduleDate(ctx.match?.[2]);
 		const activeType = activeTypes[type];
 
-		if (!activeType) {
+		if (!activeType || !date) {
 			await ctx.answerOnCallback({
 				notification: "Некорректный тип расписания",
 			});
@@ -31,11 +36,20 @@ export function createActiveSelectionHandler({ userRepository }) {
 				return;
 			}
 
+			const result = await scheduleService.getScheduleAsync({
+				chatId: ctx.chatId,
+				date,
+			});
+
+			const text = formatSchedule(result);
+
+			const attachments = createSelectionKeyboard(selections, date);
+
 			await ctx.answerOnCallback({
 				message: {
-					text: createOnboardingMessage(selections),
+					text,
 					format: "markdown",
-					attachments: createSelectionKeyboard(selections),
+					attachments: attachments,
 				},
 			});
 		} catch (error) {
