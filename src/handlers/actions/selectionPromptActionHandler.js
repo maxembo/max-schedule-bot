@@ -1,14 +1,16 @@
-import { ConversationMode } from "../conversationMode.js";
-import { createBackToMainKeyboard } from "../selectionKeyboard.js";
+import { ConversationMode } from "../../conversationMode.js";
+import { createBackToMainKeyboard } from "../../selectionKeyboard.js";
 
-export function createSelectionPromptHandler({ conversationStateRepository }) {
+export function createSelectionPromptActionHandler({
+	conversationStateRepository,
+}) {
 	const prompts = {
 		[ConversationMode.GROUP]:
 			"Введите часть названия группы, например: АС2-251",
 		[ConversationMode.TEACHER]:
 			"Введите часть фамилии преподавателя, например: Иванов",
 	};
-	return async function selectionPromptHandler(ctx) {
+	return async function selectionPromptActionHandler(ctx) {
 		const mode = ctx.match?.[1];
 		const prompt = prompts[mode];
 		if (!prompt) {

@@ -1,9 +1,9 @@
-import { formatSchedule } from "../formatters/scheduleFormatter.js";
-import { parseScheduleDate } from "../scheduleDate.js";
-import { createScheduleNavigationKeyboard } from "../scheduleKeyboard.js";
+import { formatSchedule } from "../../formatters/scheduleFormatter.js";
+import { parseScheduleDate } from "../../scheduleDate.js";
+import { createScheduleNavigationKeyboard } from "../../scheduleKeyboard.js";
 
-export function createGetScheduleByDateHandler({ scheduleService }) {
-	return async function getScheduleByDateHandler(ctx) {
+export function createGetScheduleByDateCommandHandler({ scheduleService }) {
+	return async function getScheduleByDateCommandHandler(ctx) {
 		const value = ctx.match?.[1]?.trim();
 		if (!value) {
 			await ctx.reply("Использование: /schedule ДД.ММ.ГГГГ");

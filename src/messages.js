@@ -32,7 +32,6 @@ export function createOnboardingMessage(selections) {
 		formatCurrentSelections(selections),
 		"",
 		"Выберите действие с помощью кнопок ниже.",
-		"`/help` — показать список команд.",
 	].join("\n");
 }
 
@@ -55,6 +54,10 @@ export function createTeacherSaveMessage(teacherName) {
 export function createHelpMessage() {
 	return [
 		"📖 **Команды бота**",
+		"",
+		"🏠 Основные команды:",
+		"`/start` — открыть главное меню",
+		"`/help` — показать эту справку",
 		"",
 		"🎓 Расписание группы:",
 		"`/get_groups ИВТ` — найти группу",

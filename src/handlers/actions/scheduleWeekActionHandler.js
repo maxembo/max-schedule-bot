@@ -1,8 +1,8 @@
-import { parseIsoScheduleDate } from "../scheduleDate.js";
-import { createScheduleWeekKeyboard } from "../scheduleKeyboard.js";
+import { parseIsoScheduleDate } from "../../scheduleDate.js";
+import { createScheduleWeekKeyboard } from "../../scheduleKeyboard.js";
 
-export function createScheduleWeekCallbackHandler() {
-	return async function scheduleWeekCallbackHandler(ctx) {
+export function createScheduleWeekActionHandler() {
+	return async function scheduleWeekActionHandler(ctx) {
 		const parts = ctx.match?.[1]?.split(":") ?? [];
 
 		if (parts.length !== 2) {

@@ -1,20 +1,21 @@
-import { createGetGroupsHandler } from "./handlers/getGroupsHandler.js";
-import { createGetGroupsPageHandler } from "./handlers/getGroupsPageHandler.js";
-import { createGetTeachersPageHandler } from "./handlers/getTeachersPageHandler.js";
-import { createGetTeachersHandler } from "./handlers/getTeachersHandler.js";
-import { createSetGroupHandler } from "./handlers/setGroupHandler.js";
-import { createSetTeacherHandler } from "./handlers/setTeacherHandler.js";
-import { createGetScheduleHandler } from "./handlers/getScheduleHandler.js";
+import { createGetGroupsCommandHandler } from "./handlers/commands/getGroupsCommandHandler.js";
+import { createGetGroupsPageActionHandler } from "./handlers/actions/getGroupsPageActionHandler.js";
+import { createGetTeachersPageActionHandler } from "./handlers/actions/getTeachersPageActionHandler.js";
+import { createGetTeachersCommandHandler } from "./handlers/commands/getTeachersCommandHandler.js";
+import { createSetGroupCommandHandler } from "./handlers/commands/setGroupCommandHandler.js";
+import { createSetTeacherCommandHandler } from "./handlers/commands/setTeacherCommandHandler.js";
+import { createGetScheduleCommandHandler } from "./handlers/commands/getScheduleCommandHandler.js";
 import { createStartHandler } from "./handlers/startHandler.js";
-import { createGetScheduleByDateHandler } from "./handlers/getScheduleByDateHandler.js";
-import { createScheduleCallbackHandler } from "./handlers/scheduleCallbackHandler.js";
-import { createScheduleWeekCallbackHandler } from "./handlers/scheduleWeekCallbackHandler.js";
-import { createSelectionPromptHandler } from "./handlers/selectionPromptHandler.js";
-import { createSelectionResultHandler } from "./handlers/selectionResultHandler.js";
-import { createSelectionSearchHandler } from "./handlers/selectionSearchHandler.js";
-import { createActiveSelectionHandler } from "./handlers/activeSelectionHandler.js";
-import { createHelpHandler } from "./handlers/helpHandler.js";
-import { createMenuCallbackHandler } from "./handlers/menuCallbackHandler.js";
+import { createGetScheduleByDateCommandHandler } from "./handlers/commands/getScheduleByDateCommandHandler.js";
+import { createScheduleActionHandler } from "./handlers/actions/scheduleActionHandler.js";
+import { createScheduleWeekActionHandler } from "./handlers/actions/scheduleWeekActionHandler.js";
+import { createSelectionPromptActionHandler } from "./handlers/actions/selectionPromptActionHandler.js";
+import { createSelectionResultActionHandler } from "./handlers/actions/selectionResultActionHandler.js";
+import { createSelectionSearchMessageHandler } from "./handlers/messages/selectionSearchMessageHandler.js";
+import { createActiveSelectionActionHandler } from "./handlers/actions/activeSelectionActionHandler.js";
+import { createHelpActionHandler } from "./handlers/actions/helpActionHandler.js";
+import { createHomeActionHandler } from "./handlers/actions/homeActionHandler.js";
+import { createHelpCommandHandler } from "./handlers/commands/helpCommandHandler.js";
 
 export function createApp({
 	bot,
@@ -72,90 +73,130 @@ export function createApp({
 
 	bot.command(/^start$/i, startHandler);
 
-	bot.command(/^help$/i, createHelpHandler({ conversationStateRepository }));
+	bot.command(
+		/^help$/i,
+		createHelpCommandHandler({ conversationStateRepository }),
+	);
 
 	bot.command(
 		/^schedule(?:\s+(.+))?$/i,
-		createGetScheduleByDateHandler({ scheduleService }),
+		createGetScheduleByDateCommandHandler({ scheduleService }),
 	);
 
 	bot.command(
 		/^(?:get|today)$/i,
-		createGetScheduleHandler({ scheduleService }),
+		createGetScheduleCommandHandler({ scheduleService }),
 	);
 
 	bot.command(
 		/^tomorrow$/i,
-		createGetScheduleHandler({ scheduleService, daysOffset: 1 }),
+		createGetScheduleCommandHandler({ scheduleService, daysOffset: 1 }),
 	);
 
 	bot.command(
 		/^set_group(?:\s+(.+))?$/i,
-		createSetGroupHandler({ userSelectionService }),
+		createSetGroupCommandHandler({ userSelectionService }),
 	);
 
 	bot.command(
 		/^set_teacher(?:\s+(.+))?$/i,
-		createSetTeacherHandler({ userSelectionService }),
+		createSetTeacherCommandHandler({ userSelectionService }),
 	);
 
 	bot.command(
 		/^get_groups(?:\s+(.+))?$/i,
-		createGetGroupsHandler({ scheduleRepository }),
+		createGetGroupsCommandHandler({ scheduleRepository }),
 	);
 
 	bot.command(
 		/^get_teachers(?:\s+(.+))?$/i,
-		createGetTeachersHandler({ scheduleRepository }),
+		createGetTeachersCommandHandler({ scheduleRepository }),
 	);
 
 	bot.action(
-		/^menu:(home|schedule|help)$/,
-		createMenuCallbackHandler({ userRepository, conversationStateRepository }),
+		/^menu:home$/,
+		createHomeActionHandler({ userRepository, conversationStateRepository }),
 	);
 
 	bot.action(
-		/^activate:(group|teacher)$/,
-		createActiveSelectionHandler({ userRepository }),
+		/^menu:help$/,
+		createHelpActionHandler({ conversationStateRepository }),
+	);
+
+	bot.action(
+		/^menu:schedule$/,
+		createHomeActionHandler({
+			userRepository,
+			conversationStateRepository,
+		}),
+	);
+
+	bot.action(
+		/^activate:(group|teacher)(?::(\d{4}-\d{2}-\d{2}))?$/,
+		createActiveSelectionActionHandler({ userRepository, scheduleService }),
 	);
 
 	bot.action(
 		/^choose:(group|teacher)$/,
-		createSelectionPromptHandler({ conversationStateRepository }),
+		createSelectionPromptActionHandler({ conversationStateRepository }),
 	);
 
 	bot.action(
 		/^select:(group|teacher):(\d+)$/,
-		createSelectionResultHandler({ userSelectionService }),
+		createSelectionResultActionHandler({
+			userSelectionService,
+			userRepository,
+			scheduleService,
+		}),
 	);
 
 	bot.action(
 		/^schedule:(.*)$/,
-		createScheduleCallbackHandler({ scheduleService }),
+		createScheduleActionHandler({ scheduleService, userRepository }),
 	);
 
-	bot.action(/^week:(.*)$/, createScheduleWeekCallbackHandler());
+	bot.action(/^week:(.*)$/, createScheduleWeekActionHandler());
 
 	bot.action(
 		/^groups:(\d+):(.*)$/,
-		createGetGroupsPageHandler({ scheduleRepository }),
+		createGetGroupsPageActionHandler({ scheduleRepository }),
 	);
 
 	bot.action(
 		/^teachers:(\d+):(.*)$/,
-		createGetTeachersPageHandler({ scheduleRepository }),
+		createGetTeachersPageActionHandler({ scheduleRepository }),
 	);
 
 	bot.on(
 		"message_created",
-		createSelectionSearchHandler({
+		createSelectionSearchMessageHandler({
 			conversationStateRepository,
 			scheduleRepository,
 		}),
 	);
 
-	bot.catch((err, ctx) => {
-		console.log(err);
+	bot.catch(async (error, ctx) => {
+		console.error("Необработанная ошибка бота", error);
+
+		const message = "Произошла ошибка. Попробуйте ещё раз или откройте /start.";
+
+		try {
+			if (ctx.callback) {
+				await ctx.answerOnCallback({
+					notification: message,
+				});
+				return;
+			}
+
+			if (ctx.chatId) {
+				await ctx.reply(message);
+			}
+		} catch (notificationError) {
+			console.error(
+				"Не удалось сообщить пользователю об ошибке",
+				notificationError,
+			);
+		}
 	});
 
 	return bot;

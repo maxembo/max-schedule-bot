@@ -5,37 +5,36 @@ import {
 	shiftScheduleDate,
 } from "./scheduleDate.js";
 
-export function createSchedulePayload(type, date) {
-	return `${type}:${date}`;
+function createSchedulePayload(date) {
+	return `schedule:${date}`;
 }
 
 function createWeekPayload(anchorDate, selectedDate) {
 	return `week:${anchorDate}:${selectedDate}`;
 }
 
-export function createScheduleNavigationKeyboard({ selectedDate }) {
+export function createScheduleNavigationRows({ selectedDate }) {
 	const today = getScheduleDate();
 	const tomorrow = shiftScheduleDate(today, 1);
 
-	const todayButton = Keyboard.button.callback(
-		"Сегодня",
-		createSchedulePayload("schedule", today),
-	);
+	return [
+		[
+			Keyboard.button.callback("📅 Сегодня", createSchedulePayload(today)),
+			Keyboard.button.callback("⏭️ Завтра", createSchedulePayload(tomorrow)),
+		],
+		[
+			Keyboard.button.callback(
+				"🗓️ Выбрать дату",
+				createWeekPayload(selectedDate, selectedDate),
+			),
+		],
+	];
+}
 
-	const tomorrowButton = Keyboard.button.callback(
-		"Завтра",
-		createSchedulePayload("schedule", tomorrow),
-	);
-
-	const selectedDateButton = Keyboard.button.callback(
-		"Выбрать дату",
-		createWeekPayload(selectedDate, selectedDate),
-	);
-
+export function createScheduleNavigationKeyboard({ selectedDate }) {
 	return [
 		Keyboard.inlineKeyboard([
-			[todayButton, tomorrowButton],
-			[selectedDateButton],
+			...createScheduleNavigationRows({ selectedDate }),
 			[Keyboard.button.callback("🏠 Главное меню", "menu:home")],
 		]),
 	];
@@ -50,7 +49,7 @@ export function createScheduleWeekKeyboard({ anchorDate, selectedDate }) {
 	const dateButtons = week.map((date) =>
 		Keyboard.button.callback(
 			formatDateButton(date, selectedDate),
-			createSchedulePayload("schedule", date),
+			createSchedulePayload(date),
 		),
 	);
 

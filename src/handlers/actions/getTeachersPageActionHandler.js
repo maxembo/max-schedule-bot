@@ -1,7 +1,7 @@
-import { createSelectionResultsKeyboard } from "../selectionKeyboard.js";
+import { createSelectionResultsKeyboard } from "../../selectionKeyboard.js";
 
-export function createGetGroupsPageHandler({ scheduleRepository }) {
-	return async function getGroupsPageHandler(ctx) {
+export function createGetTeachersPageActionHandler({ scheduleRepository }) {
+	return async function getTeachersPageActionHandler(ctx) {
 		const page = Number.parseInt(ctx.match?.[1], 10);
 
 		if (!Number.isInteger(page) || page < 1) {
@@ -22,7 +22,7 @@ export function createGetGroupsPageHandler({ scheduleRepository }) {
 			return;
 		}
 
-		const result = await scheduleRepository.getGroupsAsync({
+		const result = await scheduleRepository.getTeachersAsync({
 			search,
 			page,
 			pageSize: 10,
@@ -30,28 +30,22 @@ export function createGetGroupsPageHandler({ scheduleRepository }) {
 
 		if (result.items.length === 0) {
 			await ctx.answerOnCallback({
-				notification: "На этой странице нет групп",
+				notification: "На этой странице нет преподавателей",
 			});
 			return;
 		}
 
 		const hasPagination = page > 1 || result.hasNext;
 
-		const groupNames = result.items
-			.map((group) => `• ${group.GroupName}`)
-			.join("\n");
-
 		const text = [
-			`Группы по запросу «${search || "все"}»`,
+			`Преподаватели по запросу «${search || "все"}»`,
 			hasPagination ? `Страница ${page}` : null,
-			"",
-			groupNames,
 		]
 			.filter((line) => line !== null)
 			.join("\n");
 
 		const attachments = createSelectionResultsKeyboard({
-			type: "group",
+			type: "teacher",
 			items: result.items,
 			page,
 			search,

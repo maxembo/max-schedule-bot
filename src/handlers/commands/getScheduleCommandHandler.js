@@ -1,13 +1,13 @@
-import { formatSchedule } from "../formatters/scheduleFormatter.js";
-import { getScheduleDate } from "../scheduleDate.js";
-import { createScheduleNavigationKeyboard } from "../scheduleKeyboard.js";
+import { formatSchedule } from "../../formatters/scheduleFormatter.js";
+import { getScheduleDate } from "../../scheduleDate.js";
+import { createScheduleNavigationKeyboard } from "../../scheduleKeyboard.js";
 
-export function createGetScheduleHandler({
+export function createGetScheduleCommandHandler({
 	scheduleService,
 	daysOffset = 0,
 	getCurrentDate = getScheduleDate,
 }) {
-	return async function getScheduleHandler(ctx) {
+	return async function getScheduleCommandHandler(ctx) {
 		const date = getCurrentDate({ daysOffset });
 
 		const result = await scheduleService.getScheduleAsync({

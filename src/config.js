@@ -2,7 +2,8 @@ const requiredVariables = [
 	"BOT_TOKEN",
 	"PGUSER",
 	"PGPASSWORD",
-	"PGHOST",
+	"PGHOST_SCHD",
+	"PGHOST_USR",
 	"PGPORT",
 ];
 
@@ -25,8 +26,14 @@ export function loadConfig(env = process.env) {
 
 	return {
 		botToken: env.BOT_TOKEN,
-		postgres: {
-			host: env.PGHOST,
+		schedulePostgres: {
+			host: env.PGHOST_SCHD,
+			port,
+			user: env.PGUSER,
+			password: env.PGPASSWORD,
+		},
+		usersPostgres: {
+			host: env.PGHOST_USR,
 			port,
 			user: env.PGUSER,
 			password: env.PGPASSWORD,

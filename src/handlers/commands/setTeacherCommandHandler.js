@@ -1,9 +1,9 @@
-import { createTeacherSaveMessage } from "../messages.js";
-import { getScheduleDate } from "../scheduleDate.js";
-import { createScheduleNavigationKeyboard } from "../scheduleKeyboard.js";
+import { createTeacherSaveMessage } from "../../messages.js";
+import { getScheduleDate } from "../../scheduleDate.js";
+import { createScheduleNavigationKeyboard } from "../../scheduleKeyboard.js";
 
-export function createSetTeacherHandler({ userSelectionService }) {
-	return async function setTeacherHandler(ctx) {
+export function createSetTeacherCommandHandler({ userSelectionService }) {
+	return async function setTeacherCommandHandler(ctx) {
 		const value = ctx.match?.[1]?.replace(/\s+/g, " ").trim();
 
 		if (!value) {
