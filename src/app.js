@@ -124,7 +124,15 @@ export function createApp({
 	);
 
 	bot.action(
-		/^activate:(group|teacher):(\d{4}-\d{2}-\d{2})$/,
+		/^menu:schedule$/,
+		createHomeActionHandler({
+			userRepository,
+			conversationStateRepository,
+		}),
+	);
+
+	bot.action(
+		/^activate:(group|teacher)(?::(\d{4}-\d{2}-\d{2}))?$/,
 		createActiveSelectionActionHandler({ userRepository, scheduleService }),
 	);
 

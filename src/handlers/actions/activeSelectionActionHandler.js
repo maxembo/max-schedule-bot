@@ -1,5 +1,5 @@
 import { formatSchedule } from "../../formatters/scheduleFormatter.js";
-import { parseIsoScheduleDate } from "../../scheduleDate.js";
+import { getScheduleDate, parseIsoScheduleDate } from "../../scheduleDate.js";
 import { createSelectionKeyboard } from "../../selectionKeyboard.js";
 import { UserSelectionType } from "../../userSelectionType.js";
 
@@ -14,7 +14,10 @@ export function createActiveSelectionActionHandler({
 }) {
 	return async function activeSelectionActionHandler(ctx) {
 		const type = ctx.match?.[1];
-		const date = parseIsoScheduleDate(ctx.match?.[2]);
+		const dateValue = ctx.match?.[2];
+		const date = dateValue
+			? parseIsoScheduleDate(dateValue)
+			: getScheduleDate();
 		const activeType = activeTypes[type];
 
 		if (!activeType || !date) {
