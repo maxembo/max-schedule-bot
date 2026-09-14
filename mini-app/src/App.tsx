@@ -28,9 +28,8 @@ const placeholders = {
 type SearchResultsProps = {
 	isLoading: boolean;
 	error: string | null;
-	canSearch: boolean;
 	items: string[];
-	onSelect: (item: string) => void;
+	onSelect?: (item: string) => void;
 	itemIndex: number;
 };
 
@@ -43,7 +42,6 @@ function getErrorMessage(error: unknown) {
 function SearchResults({
 	isLoading,
 	error,
-	canSearch,
 	items,
 	onSelect,
 	itemIndex,
@@ -56,28 +54,31 @@ function SearchResults({
 		return <p className="text-sm text-red-400">{error}</p>;
 	}
 
-	if (!canSearch) {
-		return (
-			<p className="text-sm text-slate-400">Введите минимум два символа</p>
-		);
-	}
-
 	if (items.length === 0) {
 		return <p className="text-sm text-slate-400">Ничего не найдено</p>;
 	}
 
 	return (
 		<div className="max-h-64 space-y-1 overflow-y-auto">
-			{items.slice(itemIndex, itemIndex + 20).map((item) => (
-				<button
-					key={item}
-					type="button"
-					className="w-full rounded-lg bg-slate-800 px-3 py-2 text-left text-sm text-white hover:bg-slate-700"
-					onClick={() => onSelect(item)}
-				>
-					{item}
-				</button>
-			))}
+			{items.slice(itemIndex, itemIndex + 20).map((item) =>
+				onSelect ? (
+					<button
+						key={item}
+						type="button"
+						className="w-full rounded-lg bg-slate-800 px-3 py-2 text-left text-sm text-white hover:bg-slate-700"
+						onClick={() => onSelect(item)}
+					>
+						{item}
+					</button>
+				) : (
+					<div
+						key={item}
+						className="w-full rounded-lg bg-slate-800 px-3 py-2 text-left text-sm text-slate-200"
+					>
+						{item}
+					</div>
+				),
+			)}
 		</div>
 	);
 }
@@ -99,6 +100,8 @@ function App() {
 	const [itemIndex, setItemIndex] = useState(0);
 
 	useEffect(() => {
+		const controller = new AbortController();
+
 		if (!selectedType) {
 			return;
 		}
@@ -110,6 +113,7 @@ function App() {
 			try {
 				const response = await fetch(
 					`${baseUrl}list?type=${directoryTypes[selectedType]}`,
+					{ signal: controller.signal },
 				);
 
 				if (!response.ok) {
@@ -117,55 +121,85 @@ function App() {
 				}
 
 				const data = (await response.json()) as string[];
-				setItems(data);
+				if (!controller.signal.aborted) {
+					setItems(data);
+				}
 			} catch (error) {
-				console.error("Ошибка:", error);
-				setError(getErrorMessage(error));
+				if (!controller.signal.aborted) {
+					console.error("Ошибка:", error);
+					setError(getErrorMessage(error));
+				}
 			} finally {
-				setIsLoading(false);
+				if (!controller.signal.aborted) {
+					setIsLoading(false);
+				}
 			}
 		};
 
 		fetchData();
+
+		return () => {
+			controller.abort();
+		};
 	}, [selectedType]);
 
 	const [debouncedSearch] = useDebounce(search, 400);
 
 	const normalizedSearch = debouncedSearch.trim().toLocaleLowerCase("ru-RU");
-	const canSearch = normalizedSearch.length >= 2;
 
-	const filteredItems = canSearch
+	const filteredItems = normalizedSearch
 		? items.filter((item) =>
 				item
 					.toLocaleString()
 					.toLocaleLowerCase("ru-RU")
 					.includes(normalizedSearch),
 			)
-		: [];
+		: items;
 
-	const handleItemSelect = async (item: string) => {
-		setSelectedItem(item);
-		setSchedule([]);
-		setIsScheduleLoading(true);
-		setScheduleError(null);
-
-		try {
-			const response = await fetch(
-				`${baseUrl}json/${selectedType}/${encodeURIComponent(item)}`,
-			);
-
-			if (!response.ok) {
-				throw new Error(`Ошибка HTTP: ${response.status}`);
-			}
-
-			const data = (await response.json()) as Lesson[][];
-			setSchedule(data);
-		} catch (error) {
-			console.error("Ошибка загрузки расписания", error);
-			setScheduleError(getErrorMessage(error));
-		} finally {
-			setIsScheduleLoading(false);
+	useEffect(() => {
+		if (!selectedType || !selectedItem || selectedType === "auditory") {
+			return;
 		}
+
+		const controller = new AbortController();
+
+		const fetchSchedule = async () => {
+			setSchedule([]);
+			setIsScheduleLoading(true);
+			setScheduleError(null);
+
+			try {
+				const response = await fetch(
+					`${baseUrl}json/${selectedType}/${encodeURIComponent(selectedItem)}`,
+					{ signal: controller.signal },
+				);
+
+				if (!response.ok) {
+					throw new Error(`Ошибка HTTP: ${response.status}`);
+				}
+
+				const data = (await response.json()) as Lesson[][];
+				if (!controller.signal.aborted) {
+					setSchedule(data);
+				}
+			} catch (error) {
+				if (!controller.signal.aborted) {
+					console.error("Ошибка загрузки расписания", error);
+					setScheduleError(getErrorMessage(error));
+				}
+			} finally {
+				if (!controller.signal.aborted) {
+					setIsScheduleLoading(false);
+				}
+			}
+		};
+
+		fetchSchedule();
+		return () => controller.abort();
+	}, [selectedType, selectedItem]);
+
+	const handleItemSelect = (item: string) => {
+		setSelectedItem(item);
 	};
 
 	const handleTypeSelect = (type: SearchType) => {
@@ -174,14 +208,29 @@ function App() {
 		setItemIndex(0);
 		setSelectedItem(null);
 		setSchedule([]);
+		setIsScheduleLoading(false);
+	};
+
+	const handleClick = () => {
+		setSelectedItem(null);
+		setSchedule([]);
+		setScheduleError(null);
+		setIsScheduleLoading(false);
 	};
 	return (
 		<>
 			<main className="min-h-screen p-4">
-				<section className="mx-auto w-full max-w-sm rounded-2xl bg-slate-900 p-4 shadow-xl">
-					<h1 className="mb-3 text-lg font-semibold text-white">
-						Расписание ВГЛТУ
-					</h1>
+				<section className="flex flex-col mx-auto w-full max-w-sm rounded-2xl bg-slate-900 p-4 shadow-xl gap-5">
+					<div className="flex items-center gap-4">
+						<img
+							src="/vgltu_logo_vector.svg"
+							alt="Логотип ВГЛТУ"
+							className="h-10 w-10"
+						/>
+						<h1 className="mb-3 text-lg font-semibold text-white">
+							Расписание ВГЛТУ
+						</h1>
+					</div>
 
 					<div className="grid grid-cols-3 gap-2">
 						{searchTypes.map((item) => (
@@ -206,11 +255,7 @@ function App() {
 							<button
 								className="w-40 bg-slate-700 rounded-2xl hover:bg-blue-600"
 								type="button"
-								onClick={() => {
-									setSelectedItem(null);
-									setSchedule([]);
-									setScheduleError(null);
-								}}
+								onClick={handleClick}
 							>
 								Изменить выбор
 							</button>
@@ -243,12 +288,13 @@ function App() {
 								<SearchResults
 									isLoading={isLoading}
 									error={error}
-									canSearch={canSearch}
 									items={filteredItems}
 									itemIndex={itemIndex}
-									onSelect={handleItemSelect}
+									onSelect={
+										selectedType === "auditory" ? undefined : handleItemSelect
+									}
 								/>
-								{filteredItems.length > 20 && canSearch && (
+								{filteredItems.length > 20 && (
 									<div className="flex items-center justify-between">
 										<button
 											type="button"
