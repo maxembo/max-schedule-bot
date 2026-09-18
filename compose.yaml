@@ -1,4 +1,10 @@
 services:
+  mini-app:
+    build:
+      context: ./mini-app
+    ports:
+      - "${MINI_APP_PORT:-8080}:80"
+
   db:
     image: postgres:17-alpine
     environment:
