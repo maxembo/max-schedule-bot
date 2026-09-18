@@ -1,7 +1,5 @@
 import MiniApp from "./mini-app";
 
-function App() {
+export default function App() {
 	return <MiniApp />;
 }
-
-export default App;
