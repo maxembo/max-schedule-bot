@@ -13,6 +13,8 @@ export function useSchedule({ type, item }: Props) {
 	const [isScheduleLoading, setIsScheduleLoading] = useState(false);
 	const [scheduleError, setScheduleError] = useState<string | null>(null);
 
+	const [retryCount, setRetryCount] = useState(0);
+
 	useEffect(() => {
 		if (!type || !item || type === "auditory") {
 			return;
@@ -44,7 +46,7 @@ export function useSchedule({ type, item }: Props) {
 
 		fetchSchedule();
 		return () => controller.abort();
-	}, [type, item]);
+	}, [type, item, retryCount]);
 
 	const clearSchedule = () => {
 		setSchedule([]);
@@ -52,10 +54,15 @@ export function useSchedule({ type, item }: Props) {
 		setScheduleError(null);
 	};
 
+	const retrySchedule = () => {
+		setRetryCount((current) => current + 1);
+	};
+
 	return {
 		schedule,
 		isScheduleLoading,
 		scheduleError,
 		clearSchedule,
+		retrySchedule,
 	};
 }

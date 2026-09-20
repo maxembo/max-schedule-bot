@@ -2,18 +2,13 @@ import { LoadingIndicator } from "./loading-indicator";
 
 type Props = {
 	isLoading: boolean;
-	error: string | null;
 	items: string[];
 	onSelect?: (item: string) => void;
 };
 
-export function SearchResults({ isLoading, error, items, onSelect }: Props) {
+export function SearchResults({ isLoading, items, onSelect }: Props) {
 	if (isLoading) {
 		return <LoadingIndicator />;
-	}
-
-	if (error) {
-		return <p className="text-sm text-red-400">{error}</p>;
 	}
 
 	if (items.length === 0) {
