@@ -12,10 +12,10 @@ function formatDate(date) {
 
 function formatLesson(lesson) {
 	const lines = [
-		`${lesson.lessonNumber} пара · ${lesson.startTime}–${lesson.endTime}`,
-		[lesson.subject, lesson.lessonType].filter(Boolean).join(" · "),
-		`Аудитория: ${lesson.auditoryName || "не указана"}`,
-		`Преподаватель: ${lesson.teacherName || "не указан"}`,
+		`${lesson.lessonNumber} пара • **${lesson.startTime}–${lesson.endTime}**`,
+		[`**${lesson.subject}**`, lesson.lessonType].filter(Boolean).join(" • "),
+		`**Аудитория:** ${lesson.auditoryName || "не указана"}`,
+		`**Преподаватель:** ${lesson.teacherName || "не указан"}`,
 		`Группа: ${lesson.groupName || "не указана"}`,
 	];
 
@@ -71,6 +71,6 @@ export function formatSchedule(result) {
 
 function formatSelection(result) {
 	return result.selectionType === "group"
-		? `🎓 Группа: ${result.selectionValue}`
-		: `👨‍🏫 Преподаватель: ${result.selectionValue}`;
+		? `🎓 **Группа:** ${result.selectionValue}`
+		: `👨‍🏫 **Преподаватель:** ${result.selectionValue}`;
 }

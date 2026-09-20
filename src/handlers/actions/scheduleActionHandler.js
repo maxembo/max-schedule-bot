@@ -27,6 +27,7 @@ export function createScheduleActionHandler({
 		await ctx.answerOnCallback({
 			message: {
 				text,
+				format: "markdown",
 				attachments,
 			},
 		});
