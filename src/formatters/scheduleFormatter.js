@@ -13,7 +13,9 @@ function formatDate(date) {
 function formatLesson(lesson) {
 	const lines = [
 		`${lesson.lessonNumber} пара • **${lesson.startTime}–${lesson.endTime}**`,
-		[`**${lesson.subject}**`, lesson.lessonType].filter(Boolean).join(" • "),
+		[lesson.subject ? `**${lesson.subject}**` : null, lesson.lessonType]
+			.filter(Boolean)
+			.join(" • "),
 		`**Аудитория:** ${lesson.auditoryName || "не указана"}`,
 		`**Преподаватель:** ${lesson.teacherName || "не указан"}`,
 		`Группа: ${lesson.groupName || "не указана"}`,
