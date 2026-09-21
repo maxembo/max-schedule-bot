@@ -8,6 +8,8 @@ export function useDirectoryItems(type: SearchType | null) {
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
+	const [retryCount, setRetryCount] = useState(0);
+
 	useEffect(() => {
 		const controller = new AbortController();
 
@@ -41,7 +43,11 @@ export function useDirectoryItems(type: SearchType | null) {
 		return () => {
 			controller.abort();
 		};
-	}, [type]);
+	}, [type, retryCount]);
 
-	return { items, isLoading, error };
+	const retry = () => {
+		setRetryCount((current) => current + 1);
+	};
+
+	return { items, isLoading, error, retry };
 }

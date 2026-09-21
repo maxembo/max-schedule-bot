@@ -13,13 +13,18 @@ export default function MiniApp() {
 
 	const [selectedItem, setSelectedItem] = useState<string | null>(null);
 
-	const { schedule, isScheduleLoading, scheduleError, clearSchedule } =
-		useSchedule({
-			type: selectedType,
-			item: selectedItem,
-		});
+	const {
+		schedule,
+		isScheduleLoading,
+		scheduleError,
+		clearSchedule,
+		retrySchedule,
+	} = useSchedule({
+		type: selectedType,
+		item: selectedItem,
+	});
 
-	const { items, isLoading, error } = useDirectoryItems(selectedType);
+	const { items, isLoading, error, retry } = useDirectoryItems(selectedType);
 
 	const { search, filteredItems, setSearch, clearSearch } =
 		useDirectorySearch(items);
@@ -64,6 +69,7 @@ export default function MiniApp() {
 								schedule={schedule}
 								isLoading={isScheduleLoading}
 								error={scheduleError}
+								onRetry={retrySchedule}
 							/>
 						</div>
 					)}
@@ -75,6 +81,7 @@ export default function MiniApp() {
 							items={filteredItems}
 							isLoading={isLoading}
 							error={error}
+							onRetry={retry}
 							onSelect={
 								selectedType === "auditory" ? undefined : handleItemSelect
 							}

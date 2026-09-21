@@ -23,6 +23,6 @@ export function createGetScheduleCommandHandler({
 			? []
 			: createScheduleNavigationKeyboard({ selectedDate: date });
 
-		await ctx.reply(text, { attachments });
+		await ctx.reply(text, { format: "markdown", attachments });
 	};
 }

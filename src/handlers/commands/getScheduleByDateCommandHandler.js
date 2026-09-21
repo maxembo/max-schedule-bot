@@ -31,6 +31,6 @@ export function createGetScheduleByDateCommandHandler({ scheduleService }) {
 			? []
 			: createScheduleNavigationKeyboard({ selectedDate: date });
 
-		await ctx.reply(text, { attachments });
+		await ctx.reply(text, { format: "markdown", attachments });
 	};
 }

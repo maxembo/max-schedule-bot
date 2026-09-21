@@ -3,14 +3,16 @@ import type { Lesson } from "../types";
 import { ScheduleDayNavigation } from "./schedule-day-navigation";
 import { LessonCard } from "./lesson-card";
 import { LoadingIndicator } from "./loading-indicator";
+import { RetryButton } from "./retry-button";
 
 type Props = {
 	schedule: Lesson[][];
 	isLoading: boolean;
 	error: string | null;
+	onRetry: () => void;
 };
 
-function ScheduleView({ schedule, isLoading, error }: Props) {
+function ScheduleView({ schedule, isLoading, error, onRetry }: Props) {
 	const [selectedDayIndex, setSelectedDayIndex] = useState(0);
 
 	const selectedDayLessons = schedule[selectedDayIndex] ?? [];
@@ -22,7 +24,7 @@ function ScheduleView({ schedule, isLoading, error }: Props) {
 	}
 
 	if (error) {
-		return <p className="text-red-500">{error}</p>;
+		return <RetryButton error={error} onRetry={onRetry} />;
 	}
 
 	if (!Array.isArray(schedule) || schedule.length === 0) {
