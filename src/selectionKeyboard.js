@@ -5,8 +5,8 @@ import {
 	createSelectionPayload,
 } from "./selectionPayload.js";
 import { UserSelectionType } from "./userSelectionType.js";
-import { createScheduleNavigationRows } from "./scheduleKeyboard.js";
-import { getScheduleDate } from "./scheduleDate.js";
+import { createScheduleNavigationRows } from "./schedule/scheduleKeyboard.js";
+import { getScheduleDate } from "./schedule/scheduleDate.js";
 
 function createSelectionModePayload(selection) {
 	return `choose:${selection}`;

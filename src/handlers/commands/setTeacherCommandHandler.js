@@ -1,6 +1,6 @@
 import { createTeacherSaveMessage } from "../../messages.js";
-import { getScheduleDate } from "../../scheduleDate.js";
-import { createScheduleNavigationKeyboard } from "../../scheduleKeyboard.js";
+import { getScheduleDate } from "../../schedule/scheduleDate.js";
+import { createScheduleNavigationKeyboard } from "../../schedule/scheduleKeyboard.js";
 
 export function createSetTeacherCommandHandler({ userSelectionService }) {
 	return async function setTeacherCommandHandler(ctx) {

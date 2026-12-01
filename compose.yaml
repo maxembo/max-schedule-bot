@@ -49,7 +49,6 @@ services:
       PGHOST_SCHD: ${PGHOST_SCHD}
       PGHOST_USR: ${PGHOST_USR}
       PGPORT: 5432
-      NODE_TLS_REJECT_UNAUTHORIZED: "0"
     depends_on:
       migrate:
         condition: service_completed_successfully

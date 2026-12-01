@@ -1,5 +1,5 @@
-import { parseIsoScheduleDate } from "../../scheduleDate.js";
-import { createScheduleWeekKeyboard } from "../../scheduleKeyboard.js";
+import { parseIsoScheduleDate } from "../../schedule/scheduleDate.js";
+import { createScheduleWeekKeyboard } from "../../schedule/scheduleKeyboard.js";
 
 export function createScheduleWeekActionHandler() {
 	return async function scheduleWeekActionHandler(ctx) {

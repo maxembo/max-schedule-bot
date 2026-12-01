@@ -1,6 +1,6 @@
-import { formatSchedule } from "../../formatters/scheduleFormatter.js";
-import { getScheduleDate } from "../../scheduleDate.js";
-import { createScheduleNavigationKeyboard } from "../../scheduleKeyboard.js";
+import { formatSchedule } from "../../schedule/scheduleFormatter.js";
+import { getScheduleDate } from "../../schedule/scheduleDate.js";
+import { createScheduleNavigationKeyboard } from "../../schedule/scheduleKeyboard.js";
 
 export function createGetScheduleCommandHandler({
 	scheduleService,
