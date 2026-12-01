@@ -1,11 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createScheduleActionHandler } from "../src/handlers/actions/scheduleActionHandler.js";
-import { getScheduleDate } from "../src/schedule/scheduleDate.js";
+import { createHomeActionHandler } from "../src/handlers/actions/homeActionHandler.js";
+import { UserSelectionType } from "../src/userSelectionType.js";
 import {
 	createScheduleNavigationRows,
 	createScheduleWeekKeyboard,
 } from "../src/schedule/scheduleKeyboard.js";
+
+const selections = {
+	activeType: UserSelectionType.GROUP,
+	groupName: "ИС-21",
+	teacherName: "Тестовый преподаватель",
+};
 
 let receivedDate;
 
@@ -16,8 +23,9 @@ const scheduleService = {
 		return {
 			status: "no_lessons",
 			date,
-			selectionType: "teacher",
-			selectionValue: "Тестовый преподаватель",
+			selections,
+			selectionType: "group",
+			selectionValue: selections.groupName,
 			lessons: [],
 		};
 	},
@@ -39,7 +47,7 @@ for (const [text, value, index, expectedDate] of taskButtons) {
 			now: new Date("2026-11-24T20:59:59Z"),
 		});
 		receivedDate = undefined;
-		let answered = false;
+		const answerOnCallback = t.mock.fn();
 
 		const rows = createScheduleNavigationRows({ selectedDate: "2026-11-24" });
 
@@ -52,17 +60,42 @@ for (const [text, value, index, expectedDate] of taskButtons) {
 		const ctx = {
 			chatId: 123,
 			match,
-			async answerOnCallback() {
-				answered = true;
-			},
+			answerOnCallback,
 		};
 
 		await handler(ctx);
 
 		assert.equal(receivedDate, expectedDate);
-		assert.equal(answered, true);
+		assert.equal(answerOnCallback.mock.callCount(), 1);
+		const [{ message }] = answerOnCallback.mock.calls[0].arguments;
+		assert.ok(message.text.includes(selections.groupName));
+		const buttons = message.attachments[0].payload.buttons.flat();
+		for (const payload of [
+			`week:${expectedDate}:${expectedDate}`,
+			`activate:teacher:${expectedDate}`,
+			"menu:home",
+		]) {
+			assert.ok(
+				buttons.some((button) => button.type === "callback" && button.payload === payload),
+				`Ожидалась кнопка ${payload}`,
+			);
+		}
 	});
 }
+
+test("На главном экране нет кнопки возврата в главное меню", async (t) => {
+	const handler = createHomeActionHandler({
+		userRepository: { getSelections: async () => selections },
+		conversationStateRepository: { clearAsync: async () => {} },
+	});
+	const answerOnCallback = t.mock.fn();
+	await handler({ chatId: 123, answerOnCallback });
+
+	const [{ message }] = answerOnCallback.mock.calls[0].arguments;
+	const buttons = message.attachments[0].payload.buttons.flat();
+	assert.ok(buttons.some((button) => button.payload === "menu:help"));
+	assert.ok(!buttons.some((button) => button.payload === "menu:home"));
+});
 
 test("Кнопка календаря «25 ноября» после полуночи по-прежнему открывает 25 ноября", async (t) => {
 	t.mock.timers.enable({

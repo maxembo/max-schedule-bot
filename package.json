@@ -7,6 +7,7 @@
 	"type": "module",
 	"main": "index.js",
 	"scripts": {
+		"test": "node --test",
 		"start": "node ./src/index.js",
 		"ex": "node --env-file=.env ./src/index.js",
 		"migrate": "node-pg-migrate",

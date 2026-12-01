@@ -65,6 +65,7 @@ export function createSelectionResultActionHandler({
 		const attachments = createSelectionKeyboard(
 			result.selections,
 			selectedDate,
+			{ showMainMenu: true },
 		);
 
 		await ctx.answerOnCallback({

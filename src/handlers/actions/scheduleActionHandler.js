@@ -36,7 +36,9 @@ export function createScheduleActionHandler({ scheduleService }) {
 			message: {
 				text: formatSchedule(result),
 				format: "markdown",
-				attachments: createSelectionKeyboard(result.selections, date),
+				attachments: createSelectionKeyboard(result.selections, date, {
+					showMainMenu: true,
+				}),
 			},
 		});
 	};

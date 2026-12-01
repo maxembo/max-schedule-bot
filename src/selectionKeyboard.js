@@ -15,6 +15,7 @@ function createSelectionModePayload(selection) {
 export function createSelectionKeyboard(
 	selections,
 	selectedDate = getScheduleDate(),
+	{ showMainMenu = false } = {},
 ) {
 	const hasActiveSelection =
 		(selections?.activeType === UserSelectionType.GROUP &&
@@ -65,6 +66,9 @@ export function createSelectionKeyboard(
 	}
 
 	rows.push([Keyboard.button.callback("❓ Помощь", "menu:help")]);
+	if (showMainMenu) {
+		rows.push([Keyboard.button.callback("🏠 Главное меню", "menu:home")]);
+	}
 	return [Keyboard.inlineKeyboard(rows)];
 }
 
