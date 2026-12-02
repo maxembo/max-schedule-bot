@@ -3,10 +3,10 @@ import {
 	createActivationPayload,
 	createSelectionPagePayload,
 	createSelectionPayload,
-} from "./selectionPayload.js";
-import { UserSelectionType } from "./userSelectionType.js";
-import { createScheduleNavigationRows } from "./scheduleKeyboard.js";
-import { getScheduleDate } from "./scheduleDate.js";
+} from "../selection/selectionPayload.js";
+import { UserSelectionType } from "../userSelectionType.js";
+import { createScheduleNavigationRows } from "../schedule/scheduleKeyboard.js";
+import { getScheduleDate } from "../schedule/scheduleDate.js";
 
 function createSelectionModePayload(selection) {
 	return `choose:${selection}`;
@@ -15,6 +15,7 @@ function createSelectionModePayload(selection) {
 export function createSelectionKeyboard(
 	selections,
 	selectedDate = getScheduleDate(),
+	{ showMainMenu = false } = {},
 ) {
 	const hasActiveSelection =
 		(selections?.activeType === UserSelectionType.GROUP &&
@@ -65,6 +66,9 @@ export function createSelectionKeyboard(
 	}
 
 	rows.push([Keyboard.button.callback("❓ Помощь", "menu:help")]);
+	if (showMainMenu) {
+		rows.push([Keyboard.button.callback("🏠 Главное меню", "menu:home")]);
+	}
 	return [Keyboard.inlineKeyboard(rows)];
 }
 

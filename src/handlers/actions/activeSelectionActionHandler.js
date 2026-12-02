@@ -1,6 +1,9 @@
-import { formatSchedule } from "../../formatters/scheduleFormatter.js";
-import { getScheduleDate, parseIsoScheduleDate } from "../../scheduleDate.js";
-import { createSelectionKeyboard } from "../../selectionKeyboard.js";
+import { formatSchedule } from "../../schedule/scheduleFormatter.js";
+import {
+	getScheduleDate,
+	parseIsoScheduleDate,
+} from "../../schedule/scheduleDate.js";
+import { createSelectionKeyboard } from "../../selection/selectionKeyboard.js";
 import { UserSelectionType } from "../../userSelectionType.js";
 
 const activeTypes = Object.freeze({
@@ -28,11 +31,11 @@ export function createActiveSelectionActionHandler({
 		}
 
 		try {
-			const selections = await userRepository.setActiveSelection(
+			const updatedSelections = await userRepository.setActiveSelection(
 				ctx.chatId,
 				activeType,
 			);
-			if (!selections) {
+			if (!updatedSelections) {
 				await ctx.answerOnCallback({
 					notification: "Сначала сохраните этот вариант расписания",
 				});
@@ -44,15 +47,13 @@ export function createActiveSelectionActionHandler({
 				date,
 			});
 
-			const text = formatSchedule(result);
-
-			const attachments = createSelectionKeyboard(selections, date);
-
 			await ctx.answerOnCallback({
 				message: {
-					text,
+					text: formatSchedule(result),
 					format: "markdown",
-					attachments: attachments,
+					attachments: createSelectionKeyboard(result.selections, date, {
+						showMainMenu: true,
+					}),
 				},
 			});
 		} catch (error) {

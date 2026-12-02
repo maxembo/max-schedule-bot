@@ -8,11 +8,13 @@ const requiredVariables = [
 ];
 
 export function loadConfig(env = process.env) {
+	const botToken = env.BOT_TOKEN?.trim();
+
 	const missingVariables = requiredVariables.filter(
 		(name) => !env[name]?.trim(),
 	);
 
-	if (missingVariables.length > 0) {
+	if (botToken === undefined || missingVariables.length > 0) {
 		throw new Error(
 			`Не заданы обязательные переменные окружения: ${missingVariables.join(", ")}`,
 		);
@@ -25,7 +27,7 @@ export function loadConfig(env = process.env) {
 	}
 
 	return {
-		botToken: env.BOT_TOKEN,
+		botToken,
 		schedulePostgres: {
 			host: env.PGHOST_SCHD,
 			port,

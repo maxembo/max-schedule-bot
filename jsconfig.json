@@ -1,5 +1,6 @@
 {
 	"compilerOptions": {
+		"types": ["node"],
 		"checkJs": true,
 		"noEmit": true,
 		"module": "NodeNext",
@@ -9,6 +10,6 @@
 		"useUnknownInCatchVariables": false,
 		"skipLibCheck": true
 	},
-	"include": ["src/**/*.js", "db/migrations/**/*.js"],
+	"include": ["src/**/*.js", "db/migrations/**/*.js", "tests/**/*.js"],
 	"exclude": ["node_modules"]
 }

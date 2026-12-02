@@ -7,6 +7,7 @@ import { UserRepository } from "./repositories/UserRepository.js";
 import { ScheduleService } from "./services/ScheduleService.js";
 import { ConversationStateRepository } from "./repositories/ConversationStateRepository.js";
 import { UserSelectionService } from "./services/UserSelectionService.js";
+import { botCommands } from "./botCommands.js";
 
 try {
 	const config = loadConfig();
@@ -36,8 +37,13 @@ try {
 		userSelectionService,
 	});
 
+	await bot.api.setMyCommands(botCommands);
 	await bot.start();
 } catch (error) {
-	console.error(`Не удалось запустить бота: ${error.message}`);
+	const code = error.cause?.code;
+
+	console.error(
+		`Не удалось запустить бота: ${error.message}${code ? ` (${code})` : ""}`,
+	);
 	process.exitCode = 1;
 }

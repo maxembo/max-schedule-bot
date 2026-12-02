@@ -1,13 +1,27 @@
-import { formatSchedule } from "../../formatters/scheduleFormatter.js";
-import { parseIsoScheduleDate } from "../../scheduleDate.js";
-import { createSelectionKeyboard } from "../../selectionKeyboard.js";
+import { formatSchedule } from "../../schedule/scheduleFormatter.js";
+import {
+	getScheduleDate,
+	parseIsoScheduleDate,
+} from "../../schedule/scheduleDate.js";
+import { createSelectionKeyboard } from "../../selection/selectionKeyboard.js";
 
-export function createScheduleActionHandler({
-	scheduleService,
-	userRepository,
-}) {
+export function createScheduleActionHandler({ scheduleService }) {
 	return async function scheduleActionHandler(ctx) {
-		const date = parseIsoScheduleDate(ctx.match?.[1]);
+		const value = ctx.match?.[1];
+
+		let date;
+
+		switch (value) {
+			case "today":
+				date = getScheduleDate();
+				break;
+			case "tomorrow":
+				date = getScheduleDate({ daysOffset: 1 });
+				break;
+			default:
+				date = parseIsoScheduleDate(value);
+		}
+
 		if (!date) {
 			await ctx.answerOnCallback({ notification: "Некорректная дата" });
 			return;
@@ -18,17 +32,13 @@ export function createScheduleActionHandler({
 			date,
 		});
 
-		const selections = await userRepository.getSelections(ctx.chatId);
-
-		const text = formatSchedule(result);
-
-		const attachments = createSelectionKeyboard(selections, date);
-
 		await ctx.answerOnCallback({
 			message: {
-				text,
+				text: formatSchedule(result),
 				format: "markdown",
-				attachments,
+				attachments: createSelectionKeyboard(result.selections, date, {
+					showMainMenu: true,
+				}),
 			},
 		});
 	};

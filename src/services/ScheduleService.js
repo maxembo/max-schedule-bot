@@ -11,6 +11,7 @@ export class ScheduleService {
 
 	async getScheduleAsync({ chatId, date }) {
 		const selections = await this.#userRepository.getSelections(chatId);
+
 		let lessons;
 		let selectionType;
 		let selectionValue;
@@ -21,7 +22,7 @@ export class ScheduleService {
 
 				selectionValue = selections.groupName;
 				if (!selectionValue) {
-					return { status: "not_selected", date };
+					return { status: "not_selected", date, selections };
 				}
 
 				const isAvailable =
@@ -30,6 +31,7 @@ export class ScheduleService {
 					return {
 						status: "selection_unavailable",
 						date,
+						selections,
 						selectionType,
 						selectionValue,
 					};
@@ -46,7 +48,7 @@ export class ScheduleService {
 
 				selectionValue = selections.teacherName;
 				if (!selectionValue) {
-					return { status: "not_selected", date };
+					return { status: "not_selected", date, selections };
 				}
 
 				const isAvailable =
@@ -55,6 +57,7 @@ export class ScheduleService {
 					return {
 						status: "selection_unavailable",
 						date,
+						selections,
 						selectionType,
 						selectionValue,
 					};
@@ -67,11 +70,12 @@ export class ScheduleService {
 				break;
 			}
 			default:
-				return { status: "not_selected", date };
+				return { status: "not_selected", date, selections };
 		}
 		return {
 			status: lessons.length === 0 ? "no_lessons" : "success",
 			date,
+			selections,
 			selectionType,
 			selectionValue,
 			lessons,

@@ -43,13 +43,15 @@ services:
   bot:
     build: .
     environment:
+      NODE_EXTRA_CA_CERTS: /certs/russian-trusted-root-ca.pem
       BOT_TOKEN: ${BOT_TOKEN}
       PGUSER: ${PGUSER}
       PGPASSWORD: ${PGPASSWORD}
       PGHOST_SCHD: ${PGHOST_SCHD}
       PGHOST_USR: ${PGHOST_USR}
       PGPORT: 5432
-      NODE_TLS_REJECT_UNAUTHORIZED: "0"
+    volumes:
+      - ./certs/russian-trusted-root-ca.pem:/certs/russian-trusted-root-ca.pem:ro
     depends_on:
       migrate:
         condition: service_completed_successfully

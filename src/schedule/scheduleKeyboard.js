@@ -1,9 +1,5 @@
 import { Keyboard } from "@maxhub/max-bot-api";
-import {
-	getScheduleDate,
-	getScheduleWeek,
-	shiftScheduleDate,
-} from "./scheduleDate.js";
+import { getScheduleWeek, shiftScheduleDate } from "./scheduleDate.js";
 
 function createSchedulePayload(date) {
 	return `schedule:${date}`;
@@ -14,13 +10,10 @@ function createWeekPayload(anchorDate, selectedDate) {
 }
 
 export function createScheduleNavigationRows({ selectedDate }) {
-	const today = getScheduleDate();
-	const tomorrow = shiftScheduleDate(today, 1);
-
 	return [
 		[
-			Keyboard.button.callback("📅 Сегодня", createSchedulePayload(today)),
-			Keyboard.button.callback("⏭️ Завтра", createSchedulePayload(tomorrow)),
+			Keyboard.button.callback("📅 Сегодня", "schedule:today"),
+			Keyboard.button.callback("⏭️ Завтра", "schedule:tomorrow"),
 		],
 		[
 			Keyboard.button.callback(

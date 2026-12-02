@@ -1,6 +1,6 @@
 import { createGroupSaveMessage } from "../../messages.js";
-import { getScheduleDate } from "../../scheduleDate.js";
-import { createScheduleNavigationKeyboard } from "../../scheduleKeyboard.js";
+import { getScheduleDate } from "../../schedule/scheduleDate.js";
+import { createScheduleNavigationKeyboard } from "../../schedule/scheduleKeyboard.js";
 
 export function createSetGroupCommandHandler({ userSelectionService }) {
 	return async function setGroupCommandHandler(ctx) {

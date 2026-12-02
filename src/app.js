@@ -30,45 +30,6 @@ export function createApp({
 		conversationStateRepository,
 	});
 
-	bot.api.setMyCommands([
-		{
-			name: "start",
-			description: "Приветственное сообщение",
-		},
-		{
-			name: "help",
-			description: "Показать инструкцию",
-		},
-		{
-			name: "schedule",
-			description: "Получить расписание по выбранной дате",
-		},
-		{
-			name: "today",
-			description: "Получить расписание на сегодня",
-		},
-		{
-			name: "tomorrow",
-			description: "Получить расписание на завтра",
-		},
-		{
-			name: "get_groups",
-			description: "Показать список групп",
-		},
-		{
-			name: "set_group",
-			description: "Установить группу для получения расписания",
-		},
-		{
-			name: "get_teachers",
-			description: "Показать список преподавателей",
-		},
-		{
-			name: "set_teacher",
-			description: "Установить преподавателя для получения расписания",
-		},
-	]);
-
 	bot.on("bot_started", startHandler);
 
 	bot.command(/^start$/i, startHandler);
@@ -114,21 +75,16 @@ export function createApp({
 	);
 
 	bot.action(
-		/^menu:home$/,
-		createHomeActionHandler({ userRepository, conversationStateRepository }),
+		/^menu:(?:home|schedule)$/,
+		createHomeActionHandler({
+			userRepository,
+			conversationStateRepository,
+		}),
 	);
 
 	bot.action(
 		/^menu:help$/,
 		createHelpActionHandler({ conversationStateRepository }),
-	);
-
-	bot.action(
-		/^menu:schedule$/,
-		createHomeActionHandler({
-			userRepository,
-			conversationStateRepository,
-		}),
 	);
 
 	bot.action(
@@ -145,14 +101,13 @@ export function createApp({
 		/^select:(group|teacher):(\d+)$/,
 		createSelectionResultActionHandler({
 			userSelectionService,
-			userRepository,
 			scheduleService,
 		}),
 	);
 
 	bot.action(
 		/^schedule:(.*)$/,
-		createScheduleActionHandler({ scheduleService, userRepository }),
+		createScheduleActionHandler({ scheduleService }),
 	);
 
 	bot.action(/^week:(.*)$/, createScheduleWeekActionHandler());

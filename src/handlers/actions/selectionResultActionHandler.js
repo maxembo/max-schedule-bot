@@ -1,10 +1,9 @@
-import { formatSchedule } from "../../formatters/scheduleFormatter.js";
-import { getScheduleDate } from "../../scheduleDate.js";
-import { createSelectionKeyboard } from "../../selectionKeyboard.js";
+import { formatSchedule } from "../../schedule/scheduleFormatter.js";
+import { getScheduleDate } from "../../schedule/scheduleDate.js";
+import { createSelectionKeyboard } from "../../selection/selectionKeyboard.js";
 
 export function createSelectionResultActionHandler({
 	userSelectionService,
-	userRepository,
 	scheduleService,
 }) {
 	const saveStrategies = {
@@ -61,10 +60,13 @@ export function createSelectionResultActionHandler({
 			date: selectedDate,
 		});
 
-		const selections = await userRepository.getSelections(ctx.chatId);
 		const text = formatSchedule(result);
 
-		const attachments = createSelectionKeyboard(selections, selectedDate);
+		const attachments = createSelectionKeyboard(
+			result.selections,
+			selectedDate,
+			{ showMainMenu: true },
+		);
 
 		await ctx.answerOnCallback({
 			notification: "Выбор сохранён",

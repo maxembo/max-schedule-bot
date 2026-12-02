@@ -1,5 +1,5 @@
 import { createOnboardingMessage } from "../../messages.js";
-import { createSelectionKeyboard } from "../../selectionKeyboard.js";
+import { createSelectionKeyboard } from "../../selection/selectionKeyboard.js";
 
 export function createHomeActionHandler({
 	userRepository,
