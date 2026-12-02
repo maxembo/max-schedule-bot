@@ -40,6 +40,10 @@ try {
 	await bot.api.setMyCommands(botCommands);
 	await bot.start();
 } catch (error) {
-	console.error(`Не удалось запустить бота: ${error.message}`);
+	const code = error.cause?.code;
+
+	console.error(
+		`Не удалось запустить бота: ${error.message}${code ? ` (${code})` : ""}`,
+	);
 	process.exitCode = 1;
 }
