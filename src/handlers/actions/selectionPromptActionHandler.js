@@ -1,5 +1,5 @@
 import { ConversationMode } from "../../conversationMode.js";
-import { createBackToMainKeyboard } from "../../selectionKeyboard.js";
+import { createBackToMainKeyboard } from "../../selection/selectionKeyboard.js";
 
 export function createSelectionPromptActionHandler({
 	conversationStateRepository,

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { UserSelectionType } from "../src/userSelectionType.js";
-import { createSelectionKeyboard } from "../src/selectionKeyboard.js";
+import { createSelectionKeyboard } from "../src/selection/selectionKeyboard.js";
 import { ScheduleService } from "../src/services/ScheduleService.js";
 import { createActiveSelectionActionHandler } from "../src/handlers/actions/activeSelectionActionHandler.js";
 

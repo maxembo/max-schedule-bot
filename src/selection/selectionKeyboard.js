@@ -3,10 +3,10 @@ import {
 	createActivationPayload,
 	createSelectionPagePayload,
 	createSelectionPayload,
-} from "./selectionPayload.js";
-import { UserSelectionType } from "./userSelectionType.js";
-import { createScheduleNavigationRows } from "./schedule/scheduleKeyboard.js";
-import { getScheduleDate } from "./schedule/scheduleDate.js";
+} from "../selection/selectionPayload.js";
+import { UserSelectionType } from "../userSelectionType.js";
+import { createScheduleNavigationRows } from "../schedule/scheduleKeyboard.js";
+import { getScheduleDate } from "../schedule/scheduleDate.js";
 
 function createSelectionModePayload(selection) {
 	return `choose:${selection}`;

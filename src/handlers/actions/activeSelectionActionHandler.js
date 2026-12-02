@@ -3,7 +3,7 @@ import {
 	getScheduleDate,
 	parseIsoScheduleDate,
 } from "../../schedule/scheduleDate.js";
-import { createSelectionKeyboard } from "../../selectionKeyboard.js";
+import { createSelectionKeyboard } from "../../selection/selectionKeyboard.js";
 import { UserSelectionType } from "../../userSelectionType.js";
 
 const activeTypes = Object.freeze({

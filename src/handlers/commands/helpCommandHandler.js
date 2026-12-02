@@ -1,5 +1,5 @@
 import { createHelpMessage } from "../../messages.js";
-import { createBackToMainKeyboard } from "../../selectionKeyboard.js";
+import { createBackToMainKeyboard } from "../../selection/selectionKeyboard.js";
 
 export function createHelpCommandHandler({ conversationStateRepository }) {
 	return async function helpCommandHandler(ctx) {

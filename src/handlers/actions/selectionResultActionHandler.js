@@ -1,6 +1,6 @@
 import { formatSchedule } from "../../schedule/scheduleFormatter.js";
 import { getScheduleDate } from "../../schedule/scheduleDate.js";
-import { createSelectionKeyboard } from "../../selectionKeyboard.js";
+import { createSelectionKeyboard } from "../../selection/selectionKeyboard.js";
 
 export function createSelectionResultActionHandler({
 	userSelectionService,

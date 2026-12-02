@@ -3,7 +3,7 @@ import {
 	getScheduleDate,
 	parseIsoScheduleDate,
 } from "../../schedule/scheduleDate.js";
-import { createSelectionKeyboard } from "../../selectionKeyboard.js";
+import { createSelectionKeyboard } from "../../selection/selectionKeyboard.js";
 
 export function createScheduleActionHandler({ scheduleService }) {
 	return async function scheduleActionHandler(ctx) {

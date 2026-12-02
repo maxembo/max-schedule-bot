@@ -1,4 +1,4 @@
-import { createSelectionResultsKeyboard } from "../../selectionKeyboard.js";
+import { createSelectionResultsKeyboard } from "../../selection/selectionKeyboard.js";
 
 export function createGetTeachersPageActionHandler({ scheduleRepository }) {
 	return async function getTeachersPageActionHandler(ctx) {
